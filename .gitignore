@@ -1,0 +1,60 @@
+# Entorno virtual y caché de Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Configuración sensible y credenciales
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+secrets/
+
+# Respaldos y volcados de base de datos
+*.sql
+*.dump
+*.bak
+*.sqlite-journal
+*.db-journal
+
+# Registros y datos locales
+logs/*
+!logs/.gitkeep
+*.log
+*.sqlite
+*.sqlite3
+*.db
+.smoke*
+
+# Almacenamiento y artefactos de NiceGUI
+.nicegui/
+.exports/
+downloads/
+
+# Prototipo legado (PHP/CSS) con credenciales hardcodeadas.
+# No forma parte de la aplicación Python y no debe publicarse.
+php/
+css/
+
+# Repositorio Git anidado accidental (evita que "git add ." falle)
+/kaizen/
+
+# Editores y sistema operativo
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+*.swp
+*~

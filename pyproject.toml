@@ -1,0 +1,17 @@
+[project]
+name = "kaizen-finanzas"
+version = "0.1.0"
+description = "Gestor web de finanzas personales construido con Python, NiceGUI y MySQL"
+requires-python = ">=3.13"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "mysql: pruebas de integración que requieren un MySQL de prueba configurado",
+]
+filterwarnings = [
+    "error::DeprecationWarning:app.*",
+]
