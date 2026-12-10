@@ -1,0 +1,2 @@
+# kaizen
+proyecto de seminario
