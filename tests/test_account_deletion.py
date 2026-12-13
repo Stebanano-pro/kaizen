@@ -101,6 +101,7 @@ def test_deleted_email_can_be_registered_again(database, register_user) -> None:
                 full_name="Ana Pérez",
                 email="ana@example.com",
                 password="Clave1234",
+                accept_privacy_policy=True,
             )
         )
         assert recreated.email == "ana@example.com"

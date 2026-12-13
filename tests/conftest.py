@@ -48,7 +48,12 @@ def register_user(database: Database) -> Callable[..., UserDTO]:
     ) -> UserDTO:
         with database.session() as session:
             return AuthService(session).register(
-                UserCreate(full_name=full_name, email=email, password=password)
+                UserCreate(
+                    full_name=full_name,
+                    email=email,
+                    password=password,
+                    accept_privacy_policy=True,
+                )
             )
 
     return _register

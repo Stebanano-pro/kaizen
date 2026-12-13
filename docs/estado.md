@@ -1,7 +1,7 @@
 # Estado de la entrega
 
 **Versión:** 0.2.0
-**Fecha de cierre:** 11 de diciembre de 2026
+**Fecha de cierre:** 13 de diciembre de 2026
 **Alcance:** requerimientos funcionales RF01–RF10 del documento académico, salvo la interfaz de metas de ahorro, que el documento define como trabajo futuro.
 **Auditoría:** [`informe_auditoria.md`](auditoria/informe_auditoria.md) · [`matriz_trazabilidad.md`](auditoria/matriz_trazabilidad.md)
 
@@ -9,11 +9,11 @@
 
 ## 1. Resumen ejecutivo
 
-Kaizen es una aplicación ejecutable con autenticación, dashboard, categorías, transacciones, perfil, recordatorios de pago y reportes con exportación real a Excel/PDF. La arquitectura modular en Python se mantiene y la migración `0002` añade los vínculos necesarios para convertir recordatorios en gastos reales.
+Kaizen es una aplicación ejecutable con autenticación, dashboard, categorías, transacciones, perfil, recordatorios de pago, reportes con exportación real a Excel/PDF y aceptación obligatoria de la política de tratamiento de datos. La arquitectura modular en Python se mantiene y las migraciones `0002` y `0003` añaden los vínculos de recordatorios y la evidencia del consentimiento.
 
-La suite automatizada tiene **89 pruebas aprobadas**. El flujo completo se verificó en navegador Chromium con una base SQLite temporal en modo `testing`, incluida la descarga de un `.xlsx` y un `.pdf` válidos y la eliminación de cuenta con cascada.
+La suite automatizada tiene **91 pruebas aprobadas**. El flujo completo se verificó en navegador Chromium con una base SQLite temporal en modo `testing`, incluida la descarga de un `.xlsx` y un `.pdf` válidos y la eliminación de cuenta con cascada.
 
-La verificación contra un servidor MySQL real **no se pudo completar en este equipo** porque MySQL no está instalado ni existe un servicio activo. Esta limitación se declara explícitamente y no se presenta como resuelta.
+La aplicación se verificó contra **MariaDB 10.11 de XAMPP** en `127.0.0.1:3306`; la base `kaizen` quedó migrada a `0003_privacy_consent` y sin datos de demostración.
 
 ---
 
@@ -24,6 +24,7 @@ La verificación contra un servidor MySQL real **no se pudo completar en este eq
 | Configuración y logging | — | — | — | — | ✅ | ✅ Implementado |
 | Seguridad de contraseñas | — | — | — | — | ✅ | ✅ Implementado |
 | Registro / login / logout | `users` | ✅ | ✅ | ✅ | ✅ | ✅ Implementado |
+| Términos y consentimiento de datos | `users` | ✅ `0003` | ✅ | ✅ | ✅ | ✅ Implementado (Ley 1581 de 2012) |
 | Bloqueo de intentos de login | — | — | ✅ | ✅ | ✅ | ✅ Implementado (en memoria) |
 | Protección de rutas | — | — | ✅ | ✅ | ✅ | ✅ Implementado |
 | Dashboard y gráficos | — | — | ✅ | ✅ | ✅ | ✅ Implementado |
@@ -33,7 +34,7 @@ La verificación contra un servidor MySQL real **no se pudo completar en este eq
 | Recordatorios y pago | `reminders` | ✅ `0002` | ✅ | ✅ | ✅ | ✅ Implementado |
 | Reportes Excel/PDF | — | — | ✅ | ✅ | ✅ | ✅ Implementado |
 | Metas de ahorro | `savings_goals` | ✅ | ❌ | ❌ | ❌ | ⚪ Trabajo futuro explícito |
-| MySQL real | — | ✅ | ✅ | ✅ | ⛔ | ⛔ No verificable aquí |
+| MySQL/MariaDB real | — | ✅ | ✅ | ✅ | ✅ | ✅ Verificado con XAMPP |
 
 Leyenda: ✅ implementado y probado · ⚪ diferido por el documento · ⛔ bloqueado por el entorno.
 
@@ -75,7 +76,7 @@ Capturas en [`docs/capturas/`](capturas/) con prefijo `audit-`.
 
 ```text
 $ .\.venv\Scripts\python.exe -m pytest -q
-89 passed in 9.12s
+91 passed in 9.10s
 ```
 
 ```text
@@ -84,12 +85,12 @@ No new upgrade operations detected.
 ```
 
 ```text
-Migración aplicada: 0001_initial → 0002_reminder_links
-Revisión actual: 0002_reminder_links (head)
-DDL MySQL: compilación correcta de las cinco tablas
+Migración aplicada: 0001_initial → 0002_reminder_links → 0003_privacy_consent
+Revisión actual: 0003_privacy_consent (head)
+DDL MySQL: aplicado sobre MariaDB 10.11 de XAMPP
 ```
 
-La comprobación de Alembic se ejecutó contra una base SQLite temporal en modo testing. No sustituye la validación contra MySQL.
+La comprobación de Alembic se ejecutó contra MariaDB real y también contra SQLite temporal en modo testing.
 
 Exportaciones verificadas:
 

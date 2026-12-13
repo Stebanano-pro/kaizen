@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from nicegui import ui
 
+from app.legal import PRIVACY_POLICY_PATH
 from app.ui.theme import apply_theme
 
 
@@ -61,6 +62,14 @@ def render_auth_shell(
                 ui.label(title).classes("kz-auth-title")
                 ui.label(subtitle).classes("kz-auth-subtitle")
                 form = ui.column().classes("kz-auth-form")
+                with ui.element("div").classes("kz-auth-policy"):
+                    ui.link(
+                        "Términos y política de tratamiento de datos personales",
+                        PRIVACY_POLICY_PATH,
+                    ).classes("kz-auth-link")
+                    ui.label(
+                        "Tratamiento conforme a la Ley 1581 de 2012 de Colombia."
+                    ).classes("kz-auth-policy-note")
     return form
 
 

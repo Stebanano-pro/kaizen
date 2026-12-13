@@ -21,9 +21,21 @@ def test_user_normalizes_name_and_email() -> None:
         full_name="  Ana   María  Pérez ",
         email="  ANA@Example.COM ",
         password="Clave1234",
+        accept_privacy_policy=True,
     )
     assert payload.full_name == "Ana María Pérez"
     assert payload.email == "ana@example.com"
+    assert payload.accept_privacy_policy is True
+
+
+def test_user_must_accept_privacy_policy() -> None:
+    with pytest.raises(ValidationError, match="política de tratamiento de datos"):
+        UserCreate(
+            full_name="Ana Pérez",
+            email="ana@example.com",
+            password="Clave1234",
+            accept_privacy_policy=False,
+        )
 
 
 @pytest.mark.parametrize(
@@ -36,12 +48,22 @@ def test_user_normalizes_name_and_email() -> None:
 )
 def test_weak_passwords_are_rejected(password: str) -> None:
     with pytest.raises(ValidationError):
-        UserCreate(full_name="Ana Pérez", email="ana@example.com", password=password)
+        UserCreate(
+            full_name="Ana Pérez",
+            email="ana@example.com",
+            password=password,
+            accept_privacy_policy=True,
+        )
 
 
 def test_invalid_email_is_rejected() -> None:
     with pytest.raises(ValidationError):
-        UserCreate(full_name="Ana Pérez", email="no-es-correo", password="Clave1234")
+        UserCreate(
+            full_name="Ana Pérez",
+            email="no-es-correo",
+            password="Clave1234",
+            accept_privacy_policy=True,
+        )
 
 
 def test_category_normalization() -> None:

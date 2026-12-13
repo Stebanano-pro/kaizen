@@ -24,6 +24,7 @@ from app.ui.pages import (  # noqa: F401  (registra todas las rutas)
     dashboard,
     login,
     logout,
+    privacy,
     profile,
     register,
     reminders,

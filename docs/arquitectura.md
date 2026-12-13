@@ -195,6 +195,7 @@ El logging usa un filtro que reemplaza mensajes con `password=`, `password_hash`
 - Alembic es la única vía para crear el esquema en MySQL.
 - `0001_initial` crea las cinco tablas y sus índices.
 - `0002_reminder_payment_links` añade los vínculos de recordatorios y `users.updated_at` sin pérdida de datos.
+- `0003_privacy_consent` añade `users.privacy_accepted_at` y `users.privacy_policy_version` para conservar la evidencia del consentimiento.
 - `alembic check` compara modelos y base de datos.
 - La aplicación no llama `create_all` en producción; solo las pruebas crean tablas directamente en SQLite temporal.
 

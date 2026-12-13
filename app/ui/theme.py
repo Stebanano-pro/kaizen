@@ -314,6 +314,45 @@ a { color: var(--kz-primary); }
 .kz-auth-link:hover { text-decoration: underline; }
 .kz-auth-footer { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--kz-line); font-size: 12px; color: var(--kz-muted); text-align: center; }
 .kz-auth-legal { margin-top: 14px; font-size: 10px; line-height: 1.5; color: #98A39F; text-align: center; }
+.kz-auth-policy { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--kz-line); text-align: center; }
+.kz-auth-policy-note { margin-top: 5px; font-size: 10px; line-height: 1.45; color: #98A39F; }
+.kz-consent { margin-top: 4px; }
+.kz-consent .q-checkbox__label { font-size: 11.5px; line-height: 1.45; color: var(--kz-body); }
+.kz-consent-link-row { align-items: center; gap: 4px; flex-wrap: wrap; margin-top: -6px; }
+
+/* ----------------------------------------------------------------- legal */
+.kz-legal-shell { min-height: 100vh; display: flex; flex-direction: column; background: var(--kz-bg); }
+.kz-legal-header {
+  position: sticky; top: 0; z-index: 20; display: flex; align-items: center;
+  justify-content: space-between; gap: 18px; padding: 14px clamp(18px, 5vw, 56px);
+  background: rgba(255, 255, 255, .95); border-bottom: 1px solid var(--kz-line);
+  backdrop-filter: blur(14px);
+}
+.kz-legal-header .kz-logo { width: 36px; height: 36px; flex-basis: 36px; border-radius: 12px; font-size: 18px; }
+.kz-legal-main { flex: 1; width: 100%; padding: 34px 18px 60px; display: flex; justify-content: center; }
+.kz-legal-doc {
+  width: 100%; max-width: 900px; padding: clamp(24px, 4.5vw, 52px);
+  background: var(--kz-surface); border: 1px solid var(--kz-line);
+  border-radius: 22px; box-shadow: var(--kz-shadow);
+}
+.kz-legal-title { margin-top: 4px; font-size: clamp(27px, 3.4vw, 38px); line-height: 1.12; font-weight: 760; letter-spacing: -.04em; }
+.kz-legal-meta { margin-top: 9px; font-size: 11.5px; color: var(--kz-muted); }
+.kz-legal-callout { margin-top: 24px; padding: 15px 17px; border-radius: 13px; background: #EAF6F2; border: 1px solid #CBE9E0; }
+.kz-legal-callout-title { font-size: 12.5px; font-weight: 750; color: #0B6B5E; }
+.kz-legal-callout-text { margin-top: 4px; font-size: 11.5px; line-height: 1.55; color: #315F57; }
+.kz-legal-markdown { margin-top: 26px; }
+.kz-legal-markdown h2 { margin: 30px 0 12px; padding-top: 10px; border-top: 1px solid #EEF1ED; font-size: 20px; font-weight: 760; letter-spacing: -.025em; }
+.kz-legal-markdown h2:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.kz-legal-markdown h3 { margin: 20px 0 7px; font-size: 14.5px; font-weight: 720; }
+.kz-legal-markdown p { margin: 0 0 11px; font-size: 12.5px; line-height: 1.7; color: var(--kz-body); }
+.kz-legal-markdown ul, .kz-legal-markdown ol { margin: 0 0 14px 20px; padding: 0; }
+.kz-legal-markdown li { margin: 4px 0; font-size: 12.5px; line-height: 1.65; color: var(--kz-body); }
+.kz-legal-markdown strong { color: var(--kz-ink); font-weight: 700; }
+.kz-legal-markdown a { color: var(--kz-primary); font-weight: 600; text-decoration: none; }
+.kz-legal-markdown a:hover { text-decoration: underline; }
+.kz-legal-actions { margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--kz-line); display: flex; justify-content: flex-end; }
+.kz-legal-back { min-height: 42px; }
+.kz-legal-footer { padding: 20px 18px 28px; text-align: center; font-size: 10.5px; color: var(--kz-muted); }
 
 /* ------------------------------------------------------------- placeholder */
 .kz-placeholder { display: flex; flex-direction: column; align-items: flex-start; padding: 34px 36px; width: 100%; }
@@ -447,6 +486,13 @@ a { color: var(--kz-primary); }
   .kz-filters { grid-template-columns: 1fr 1fr; gap: 10px; }
   .kz-form-grid { grid-template-columns: 1fr; }
   .kz-auth-card { padding: 28px 22px 24px; }
+  .kz-legal-header { padding: 12px 16px; }
+  .kz-legal-main { padding: 20px 12px 40px; }
+  .kz-legal-doc { padding: 22px 18px; border-radius: 16px; }
+  .kz-legal-title { font-size: 27px; }
+  .kz-legal-markdown h2 { font-size: 18px; }
+  .kz-legal-actions { justify-content: stretch; }
+  .kz-legal-back { width: 100%; }
   .kz-page-actions { width: 100%; }
   .kz-page-actions .q-btn { flex: 1; }
   .kz-summary-strip { gap: 16px; }

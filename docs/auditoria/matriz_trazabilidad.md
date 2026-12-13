@@ -62,9 +62,9 @@
 | **RNF02** | Interfaz responsiva para móvil, tableta y escritorio. | CSS con breakpoints en `app/ui/theme.py`, drawer móvil, capturas de escritorio y móvil; E2E en viewport de escritorio. | **CUMPLIDO** |
 | **RNF03** | Disponibilidad del 99 % en producción. | No existe despliegue de producción ni monitoreo histórico. No puede medirse en el equipo local. | **NO VERIFICABLE** |
 | **RNF04** | Validar montos negativos e inconsistencias de formato. | Pydantic (`gt=0`, cuantización, fechas), `CHECK` en base de datos, `FK`, `UNIQUE`, pruebas de restricciones. | **CUMPLIDO** |
-| **RNF05** | Protección de datos personales. | Argon2id, minimización de datos, consultas filtradas por `user_id`, sesión firmada, redacción de logs, borrado de cuenta. Faltan aviso de privacidad, consentimiento explícito y HTTPS en el entorno local. | **PARCIAL** |
+| **RNF05** | Protección de datos personales. | Argon2id, minimización de datos, consultas filtradas por `user_id`, sesión firmada, redacción de logs, borrado de cuenta, página de términos y política de tratamiento, consentimiento obligatorio y evidencia versionada en `users.privacy_accepted_at`/`privacy_policy_version` (Ley 1581 de 2012). HTTPS queda pendiente para producción. | **CUMPLIDO** |
 | **RNF06** | Funcionalidad completa en Chrome, Firefox y Edge. | Prueba E2E satisfactoria en Chromium. No se ejecutaron Firefox ni Edge en este equipo. | **PARCIAL** |
-| **RNF07** | Arquitectura modular cliente-servidor para futuras ampliaciones. | Capas UI → servicios → repositorios → SQLAlchemy, DTO inmutables, Alembic, suite de 89 pruebas y documentación. | **CUMPLIDO** |
+| **RNF07** | Arquitectura modular cliente-servidor para futuras ampliaciones. | Capas UI → servicios → repositorios → SQLAlchemy, DTO inmutables, Alembic, suite de 91 pruebas y documentación. | **CUMPLIDO** |
 
 ---
 
@@ -121,7 +121,7 @@ El porcentaje no incluye metas de ahorro porque el propio documento la difiere. 
 
 ```text
 $ .\.venv\Scripts\python.exe -m pytest -q
-89 passed in 9.12s
+91 passed in 9.10s
 ```
 
 ```text

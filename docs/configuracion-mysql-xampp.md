@@ -82,7 +82,7 @@ cd E:\Kaizen
 Resultado esperado:
 
 ```text
-0002_reminder_links (head)
+0003_privacy_consent (head)
 No new upgrade operations detected.
 ```
 

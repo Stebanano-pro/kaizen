@@ -7,6 +7,8 @@
 **Documento de referencia:** `InvestigacionI_Kaizen_SeminarioDeGrado20262 (1).docx`
 **Matriz detallada:** [`matriz_trazabilidad.md`](matriz_trazabilidad.md)
 
+> **Actualización del 13 de diciembre de 2026:** se añadió la página de términos y política de tratamiento de datos con consentimiento obligatorio y evidencia versionada (RNF05), y se verificó la aplicación contra MariaDB 10.11 de XAMPP. La suite actual es de **91 pruebas**. Las cifras históricas de este informe se conservan como evidencia de la auditoría inicial.
+
 ---
 
 ## 1. Resumen ejecutivo
@@ -16,15 +18,15 @@ La auditoría encontró una base técnica sólida —arquitectura por capas, aut
 Tras las correcciones:
 
 - Los **10 requerimientos funcionales (RF01–RF10)** están implementados y verificados.
-- **4 de 7 RNF** están plenamente cumplidos; 2 son parciales y 1 no es verificable en este entorno.
-- La suite pasó de **67 a 89 pruebas aprobadas**.
+- **5 de 7 RNF** están plenamente cumplidos; RNF06 es parcial (falta Firefox/Edge) y RNF03 no es verificable sin despliegue.
+- La suite pasó de **67 a 91 pruebas aprobadas**.
 - Se verificó en navegador real el flujo registro → login → categorías → transacciones → dashboard con barras y dona → recordatorio → pago con gasto real → reportes → descarga Excel/PDF → perfil → eliminación de cuenta.
 - Se generaron archivos `.xlsx` y `.pdf` reales y se validó su estructura.
 - La única funcionalidad diferida por el documento —la **interfaz de metas de ahorro**— quedó identificada como trabajo futuro y excluida, sin simularla.
 
-**Porcentaje:** 100 % de los RF (10/10), 57 % de los RNF plenos (4/7), **82 % global simple** (14/17) y **88 % ponderado** (PARCIAL = 0,5). El detalle y la justificación están en la matriz de trazabilidad.
+**Porcentaje:** 100 % de los RF (10/10), 71 % de los RNF plenos (5/7), **88 % global simple** (15/17) y **91 % ponderado** (PARCIAL = 0,5; NO VERIFICABLE = 0). El detalle y la justificación están en la matriz de trazabilidad.
 
-La verificación contra **MySQL real sigue pendiente** porque el servidor no está instalado en este equipo. El DDL compila para MySQL y Alembic está sincronizado, pero eso no sustituye una prueba de ejecución.
+La verificación contra **MariaDB 10.11 de XAMPP** se completó el 13 de diciembre de 2026: migraciones `0001`–`0003` aplicadas, `alembic check` sin diferencias y una cuenta de prueba creada y eliminada con evidencia de consentimiento.
 
 ---
 
@@ -113,9 +115,9 @@ Comprobar el grado de cumplimiento de Kaizen frente al documento académico, cor
 | RNF02 Responsividad | **CUMPLIDO** | Breakpoints, drawer móvil y capturas. |
 | RNF03 Disponibilidad 99 % | **NO VERIFICABLE** | No hay despliegue ni monitoreo histórico. |
 | RNF04 Integridad | **CUMPLIDO** | Pydantic + CHECK + FK + UNIQUE + pruebas. |
-| RNF05 Protección de datos | **PARCIAL** | Buenas prácticas técnicas, pero sin aviso de privacidad/consentimiento ni HTTPS local. |
+| RNF05 Protección de datos | **CUMPLIDO** | Argon2id, minimización, aislamiento y borrado; página legal, consentimiento obligatorio y evidencia versionada. HTTPS queda pendiente para producción. |
 | RNF06 Compatibilidad | **PARCIAL** | Chromium verificado; Firefox y Edge no ejecutados. |
-| RNF07 Mantenibilidad | **CUMPLIDO** | Capas, DTO, Alembic, 89 pruebas y documentación. |
+| RNF07 Mantenibilidad | **CUMPLIDO** | Capas, DTO, Alembic, 91 pruebas y documentación. |
 
 ---
 
@@ -185,8 +187,8 @@ Cinco tablas: `users`, `categories`, `transactions`, `savings_goals` y `reminder
 ### Verificación ejecutada
 
 ```text
-alembic upgrade head  → 0001_initial → 0002_reminder_links
-alembic current       → 0002_reminder_links (head)
+alembic upgrade head  → 0001_initial → 0002_reminder_links → 0003_privacy_consent
+alembic current       → 0003_privacy_consent (head)
 alembic check         → No new upgrade operations detected.
 ```
 
@@ -226,7 +228,7 @@ No se pudo ejecutar contra un servidor MySQL real: `127.0.0.1:3306` está cerrad
 | Sin segundo factor | Fuera de RF | Evaluar TOTP para cuentas sensibles. |
 | Sin HTTPS en demo local | Limitación de entorno | Activar `KAIZEN_SESSION_HTTPS_ONLY=true` y TLS en producción. |
 | Prototipo `php/` con credenciales | No se despliega | Eliminar o sanear antes de publicar. |
-| Sin aviso de privacidad/consentimiento | Parcial RNF05 | Añadir texto legal y registro de aceptación. |
+| ~~Sin aviso de privacidad/consentimiento~~ | **Resuelto** | Página legal, aceptación obligatoria y evidencia versionada en `users`. |
 
 ---
 
@@ -251,13 +253,13 @@ No se pudo ejecutar contra un servidor MySQL real: `127.0.0.1:3306` está cerrad
 
 ```text
 $ .\.venv\Scripts\python.exe -m pytest -q
-89 passed in 9.12s
+91 passed in 9.10s
 ```
 
 | Archivo | Casos |
 |---|---:|
 | `test_account_deletion.py` | 3 |
-| `test_auth_service.py` | 7 |
+| `test_auth_service.py` | 8 |
 | `test_categories_transactions.py` | 5 |
 | `test_charts.py` | 3 |
 | `test_config.py` | 8 |
@@ -267,10 +269,10 @@ $ .\.venv\Scripts\python.exe -m pytest -q
 | `test_login_throttle.py` | 3 |
 | `test_models_constraints.py` | 6 |
 | `test_reminders.py` | 7 |
-| `test_schemas.py` | 16 |
+| `test_schemas.py` | 17 |
 | `test_security.py` | 7 |
 | `test_ui_routes.py` | 2 |
-| **Total** | **89** |
+| **Total** | **91** |
 
 ### Prueba de extremo a extremo
 
@@ -408,21 +410,20 @@ Por tanto:
 
 ### Conclusión
 
-Kaizen 0.2.0 cumple todos los requerimientos funcionales del documento académico y corrige las brechas críticas de seguridad y de modelo detectadas. La deuda restante es acotada y está identificada: verificación MySQL, compatibilidad multi-navegador, disponibilidad, aspectos legales de privacidad y la interfaz de metas de ahorro, que el propio documento difiere.
+Kaizen 0.2.0 cumple todos los requerimientos funcionales del documento académico y corrige las brechas críticas de seguridad, de modelo y de privacidad detectadas. La deuda restante es acotada y está identificada: compatibilidad multi-navegador, disponibilidad y la interfaz de metas de ahorro, que el propio documento difiere.
 
 ### Prioridad alta
 
-1. Validar migraciones y operación contra MySQL real.
-2. Probar Firefox y Edge.
-3. Sanear/eliminar el prototipo `php/`.
-4. Configurar HTTPS y política de sesión segura en producción.
+1. Probar Firefox y Edge.
+2. Sanear/eliminar el prototipo `php/`.
+3. Configurar HTTPS y política de sesión segura en producción.
 
 ### Prioridad media
 
-5. Añadir recuperación de contraseña y verificación de correo.
-6. Migrar el bloqueo de login a almacenamiento compartido.
-7. Añadir aviso de privacidad y consentimiento.
-8. Incorporar una prueba de integración MySQL marcada.
+4. Añadir recuperación de contraseña y verificación de correo.
+5. Migrar el bloqueo de login a almacenamiento compartido.
+6. Incorporar una prueba de integración MySQL marcada.
+7. Sustituir el canal de contacto legal por el correo institucional definitivo antes de producción.
 
 ### Prioridad baja
 

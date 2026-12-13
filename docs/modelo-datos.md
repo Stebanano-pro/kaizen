@@ -1,6 +1,6 @@
 # Modelo de datos de Kaizen
 
-Persistencia definitiva: **MySQL 8.x**, charset `utf8mb4`, collation `utf8mb4_unicode_ci`. El esquema se construye con las migraciones `migrations/versions/0001_initial.py` y `0002_reminder_payment_links.py`.
+Persistencia definitiva: **MySQL 8.x/MariaDB 10.x**, charset `utf8mb4`, collation `utf8mb4_unicode_ci`. El esquema se construye con las migraciones `0001_initial.py`, `0002_reminder_payment_links.py` y `0003_privacy_consent.py`.
 
 ---
 
@@ -31,8 +31,10 @@ Todas las relaciones usan `ON DELETE CASCADE` desde `users`, salvo `transactions
 | `is_active` | `BOOLEAN` | NOT NULL, por defecto `true` |
 | `created_at` | `DATETIME` | NOT NULL, UTC sin zona |
 | `updated_at` | `DATETIME` | NULL; se actualiza al editar el perfil (migración `0002`) |
+| `privacy_accepted_at` | `DATETIME` | NULL; fecha UTC de aceptación de la política (migración `0003`) |
+| `privacy_policy_version` | `VARCHAR(20)` | NULL; versión de la política aceptada (migración `0003`) |
 
-El correo se normaliza a minúsculas en la capa de aplicación antes de guardar o buscar.
+El correo se normaliza a minúsculas en la capa de aplicación antes de guardar o buscar. Las nuevas cuentas solo se crean si `privacy_accepted_at` y `privacy_policy_version` quedan registrados; los usuarios anteriores a la migración no se consideran aceptantes.
 
 ---
 
@@ -223,7 +225,7 @@ Comandos:
 .\.venv\Scripts\python.exe -m alembic check
 ```
 
-En este equipo las migraciones `0001` y `0002` se aplicaron y verificaron sobre una base SQLite temporal con `KAIZEN_ENVIRONMENT=testing`. El DDL de las cinco tablas se compiló con el dialecto MySQL. La ejecución sobre un servidor MySQL real queda pendiente porque el servidor no está instalado.
+En este equipo las migraciones `0001`, `0002` y `0003` se aplicaron sobre MariaDB 10.11 de XAMPP. La base `kaizen` quedó con el esquema actualizado y sin datos. Las pruebas automatizadas usan SQLite temporal con `KAIZEN_ENVIRONMENT=testing`.
 
 ### Diferencias deliberadas frente al E-R del documento
 

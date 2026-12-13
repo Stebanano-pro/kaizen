@@ -26,10 +26,11 @@ La entrega 0.2.0 cubre los requerimientos funcionales del documento académico (
 | Perfil, cambio de contraseña y eliminación de cuenta | ✅ Implementado |
 | Recordatorios de pago y conversión a gasto real | ✅ Implementado |
 | Reportes con exportación Excel/PDF | ✅ Implementado |
-| Migraciones de MySQL con Alembic (`0001`, `0002`) | ✅ Implementado y validado en SQLite de pruebas |
-| Pruebas automatizadas | ✅ 89 pruebas aprobadas |
+| Términos y consentimiento de tratamiento de datos | ✅ Implementado conforme a la Ley 1581 de 2012 |
+| Migraciones de MySQL con Alembic (`0001`, `0002`, `0003`) | ✅ Implementado y aplicado en MariaDB |
+| Pruebas automatizadas | ✅ 91 pruebas aprobadas |
 | Metas de ahorro | ⚪ Trabajo futuro explícito del documento; sin interfaz |
-| Verificación contra un servidor MySQL real | ⛔ Pendiente en este equipo (MySQL no instalado) |
+| Verificación contra un servidor MySQL real | ✅ Verificado con MariaDB 10.11 de XAMPP |
 
 El detalle completo está en [`docs/estado.md`](docs/estado.md), [`docs/auditoria/matriz_trazabilidad.md`](docs/auditoria/matriz_trazabilidad.md) y [`docs/auditoria/informe_auditoria.md`](docs/auditoria/informe_auditoria.md).
 
@@ -93,14 +94,16 @@ E:\Kaizen
 │   │   ├── layout.py            # Shell privado: drawer, header y logout
 │   │   ├── page.py              # Decorador authenticated_page
 │   │   ├── components/          # Tarjetas, gráficos, feedback
-│   │   └── pages/               # Login, registro, dashboard, CRUD, perfil, recordatorios, reportes
+│   │   └── pages/               # Login, registro, legal, dashboard, CRUD, perfil, recordatorios, reportes
+│   ├── legal.py                 # Constantes de la política y versión de consentimiento
 │   └── utils/                   # Fechas, periodos, formato, logging
 ├── migrations/
 │   ├── env.py
 │   └── versions/
 │       ├── 0001_initial.py
-│       └── 0002_reminder_payment_links.py
-├── tests/                       # 89 pruebas automatizadas
+│       ├── 0002_reminder_payment_links.py
+│       └── 0003_privacy_consent.py
+├── tests/                       # 91 pruebas automatizadas
 ├── docs/                        # Arquitectura, modelo, decisiones, estado, pruebas, auditoría
 ├── php/                         # Prototipo legado (no forma parte de la app Python)
 ├── css/                         # Prototipo legado (no forma parte de la app Python)
@@ -263,7 +266,7 @@ La aplicación **rechaza SQLite** en desarrollo y producción. SQLite solo se pe
 .\.venv\Scripts\python.exe -m alembic check
 ```
 
-La migración `0001_initial` crea `users`, `categories`, `transactions`, `savings_goals` y `reminders`, con claves foráneas, restricciones `CHECK`, índices y collation `utf8mb4_unicode_ci`. La migración `0002_reminder_payment_links` añade de forma aditiva `users.updated_at`, `reminders.category_id`, `reminders.transaction_id` (único, `ON DELETE SET NULL`) y `reminders.start_date`.
+La migración `0001_initial` crea `users`, `categories`, `transactions`, `savings_goals` y `reminders`, con claves foráneas, restricciones `CHECK`, índices y collation `utf8mb4_unicode_ci`. La migración `0002_reminder_payment_links` añade de forma aditiva `users.updated_at`, `reminders.category_id`, `reminders.transaction_id` (único, `ON DELETE SET NULL`) y `reminders.start_date`. La migración `0003_privacy_consent` añade `users.privacy_accepted_at` y `users.privacy_policy_version` para conservar evidencia del consentimiento.
 
 Si necesitas revertir todo:
 
@@ -300,7 +303,7 @@ Flujo inicial:
 Resultado de esta entrega:
 
 ```text
-89 passed
+91 passed
 ```
 
 Las pruebas usan SQLite en un archivo temporal **solo dentro de pytest**. No cambian la configuración de la aplicación ni la persistencia MySQL.
@@ -371,11 +374,11 @@ La carpeta `php/` contiene un prototipo anterior con credenciales de base de dat
 - Reportes con filtros, vista previa y descarga real en Excel/PDF.
 - Bloqueo temporal tras intentos fallidos de login.
 - Diseño responsive con drawer móvil.
-- Migraciones `0001` y `0002`, y 89 pruebas automatizadas.
+- Términos de uso y política de tratamiento de datos personales con aceptación obligatoria y evidencia en base de datos.
+- Migraciones `0001`, `0002` y `0003`, y 91 pruebas automatizadas.
 
 ### Pendientes
 
-- Verificación contra MySQL real en este equipo.
 - Interfaz de metas de ahorro y aportes (trabajo futuro del documento).
 - Recuperación de contraseña y verificación de correo.
 - Compatibilidad verificada en Firefox y Edge.
@@ -386,7 +389,7 @@ La carpeta `php/` contiene un prototipo anterior con credenciales de base de dat
 
 ## 14. Riesgos y limitaciones conocidas
 
-1. **MySQL no estaba instalado en el equipo de desarrollo.** La migración y `alembic check` se validaron con SQLite en modo testing; la ejecución contra MySQL queda pendiente de verificación.
+1. **Entorno local con MariaDB de XAMPP.** La base `kaizen` está migrada y vacía; para producción se requiere HTTPS, credenciales robustas y un respaldo automatizado.
 2. **Zona horaria.** Las fechas de negocio usan la fecha civil del servidor; no hay zona horaria por usuario.
 3. **Sesión en memoria de NiceGUI.** El almacenamiento de usuario está firmado, pero no es un sistema de identidad federada.
 4. **Sin recuperación de cuenta.** Si se pierde la contraseña, no existe flujo de restablecimiento.

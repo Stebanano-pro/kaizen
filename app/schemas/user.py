@@ -53,6 +53,13 @@ class UserCreate(StrictInputModel):
     full_name: str = Field(min_length=2, max_length=NAME_MAX_LENGTH)
     email: EmailStr
     password: str = Field(min_length=PASSWORD_MIN_LENGTH, max_length=PASSWORD_MAX_LENGTH)
+    accept_privacy_policy: bool = Field(
+        ...,
+        description=(
+            "Aceptación explícita de los términos y de la política de tratamiento "
+            "de datos personales."
+        ),
+    )
 
     @field_validator("full_name")
     @classmethod
@@ -68,6 +75,16 @@ class UserCreate(StrictInputModel):
     @classmethod
     def strong_password(cls, value: str) -> str:
         return validate_password_strength(value)
+
+    @field_validator("accept_privacy_policy")
+    @classmethod
+    def require_privacy_acceptance(cls, value: bool) -> bool:
+        if not value:
+            raise ValueError(
+                "debes aceptar los términos y la política de tratamiento de datos "
+                "personales para crear la cuenta."
+            )
+        return value
 
 
 class UserLogin(BaseModel):

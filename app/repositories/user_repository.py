@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import datetime
+
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -12,12 +14,22 @@ class UserRepository:
     def __init__(self, session: Session) -> None:
         self.session = session
 
-    def add(self, *, full_name: str, email: str, password_hash: str) -> User:
+    def add(
+        self,
+        *,
+        full_name: str,
+        email: str,
+        password_hash: str,
+        privacy_accepted_at: datetime,
+        privacy_policy_version: str,
+    ) -> User:
         user = User(
             full_name=full_name,
             email=email,
             password_hash=password_hash,
             is_active=True,
+            privacy_accepted_at=privacy_accepted_at,
+            privacy_policy_version=privacy_policy_version,
         )
         self.session.add(user)
         self.session.flush()

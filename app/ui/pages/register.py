@@ -9,6 +9,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.core.auth import get_session_user_id
 from app.core.exceptions import ConflictError
 from app.database.connection import get_database
+from app.legal import PRIVACY_POLICY_PATH
 from app.schemas.user import UserCreate
 from app.services.auth_service import AuthService
 from app.ui.auth_layout import render_auth_shell
@@ -54,6 +55,20 @@ def register_page() -> None:
         ui.label(
             "Mínimo 8 caracteres, con al menos una letra y un número."
         ).classes("kz-help")
+
+        privacy_consent = ui.checkbox(
+            "Acepto los términos y autorizo el tratamiento de mi nombre, correo "
+            "electrónico y datos financieros según la política de tratamiento de "
+            "datos personales."
+        ).props("dense").classes("kz-consent")
+        with ui.row().classes("kz-consent-link-row"):
+            ui.label("Consulta la").classes("kz-help")
+            ui.link(
+                "política de tratamiento de datos personales",
+                PRIVACY_POLICY_PATH,
+            ).classes("kz-auth-link")
+            ui.label("· Ley 1581 de 2012").classes("kz-help")
+
         error = error_label()
 
         def do_register() -> None:
@@ -61,11 +76,19 @@ def register_page() -> None:
             if (password.value or "") != (confirm.value or ""):
                 show_error(error, "Las contraseñas no coinciden.")
                 return
+            if not privacy_consent.value:
+                show_error(
+                    error,
+                    "Debes aceptar los términos y la política de tratamiento de "
+                    "datos personales para crear tu cuenta.",
+                )
+                return
             try:
                 payload = UserCreate(
                     full_name=full_name.value or "",
                     email=email.value or "",
                     password=password.value or "",
+                    accept_privacy_policy=bool(privacy_consent.value),
                 )
             except PydanticValidationError as exc:
                 show_error(error, first_validation_message(exc))

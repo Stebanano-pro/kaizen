@@ -17,6 +17,7 @@ def test_all_pages_are_registered() -> None:
         "/login",
         "/register",
         "/logout",
+        "/tratamiento-de-datos",
         "/dashboard",
         "/categories",
         "/transactions",

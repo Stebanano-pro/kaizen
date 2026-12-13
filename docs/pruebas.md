@@ -14,7 +14,7 @@ cd E:\Kaizen
 Resultado de la entrega 0.2.0:
 
 ```text
-89 passed in 9.12s
+91 passed in 9.10s
 ```
 
 Para ver nombres y duraciones:
@@ -65,12 +65,12 @@ filterwarnings = ["error::DeprecationWarning:app.*"]
 
 ---
 
-## 3. Distribución de las 89 pruebas
+## 3. Distribución de las 91 pruebas
 
 | Archivo | Casos | Qué cubre |
 |---|---:|---|
 | `test_account_deletion.py` | 3 | Borrado con contraseña, contraseña incorrecta y cascada ordenada de datos |
-| `test_auth_service.py` | 7 | Registro, categorías iniciales, correo duplicado, login, cuenta inactiva, perfil, contraseña, guard de sesión |
+| `test_auth_service.py` | 8 | Registro con consentimiento, rechazo sin consentimiento, categorías iniciales, correo duplicado, login, cuenta inactiva, perfil, contraseña, guard de sesión |
 | `test_categories_transactions.py` | 5 | CRUD de categorías, duplicados, categoría con movimientos, CRUD de transacciones, totales, filtros, dashboard, categoría ajena |
 | `test_charts.py` | 3 | Estructura del gráfico de barras y de la dona, y datos vacíos |
 | `test_config.py` | 8 | Configuración válida, secreto corto/placeholder, SQLite fuera de testing, producción con HTTPS, URL segura, lectura de entorno |
@@ -80,10 +80,10 @@ filterwarnings = ["error::DeprecationWarning:app.*"]
 | `test_login_throttle.py` | 3 | Bloqueo tras fallos, expiración de ventana y reinicio tras login correcto |
 | `test_models_constraints.py` | 6 | Correo único, monto positivo, categoría única, tipo válido, FK de categoría, enum |
 | `test_reminders.py` | 7 | CRUD, fechas/monto, categoría de gasto propia, pago con gasto vinculado, doble pago, aislamiento y borrado conservando el gasto |
-| `test_schemas.py` | 16 | Normalización, correo inválido, contraseñas débiles, montos inválidos, fechas futuras, descripción, filtros, cambio de contraseña |
+| `test_schemas.py` | 17 | Normalización, aceptación obligatoria de la política, correo inválido, contraseñas débiles, montos inválidos, fechas futuras, descripción, filtros, cambio de contraseña |
 | `test_security.py` | 7 | Argon2id, sales distintas, hashes inválidos, rehash, hash dummy, filtro de logs |
-| `test_ui_routes.py` | 2 | Registro de las 11 rutas y uso de `authenticated_page` en páginas privadas |
-| **Total** | **89** | |
+| `test_ui_routes.py` | 2 | Registro de las 12 rutas (incluida `/tratamiento-de-datos`) y uso de `authenticated_page` en páginas privadas |
+| **Total** | **91** | |
 
 ---
 
@@ -202,22 +202,22 @@ La base `.audit-smoke.db` y la cuenta de prueba se eliminaron al finalizar. Las 
 .\.venv\Scripts\python.exe -m alembic check
 ```
 
-Resultado en la base temporal:
+Resultado en MariaDB 10.11 de XAMPP:
 
 ```text
-0001_initial → 0002_reminder_links
-0002_reminder_links (head)
+0001_initial → 0002_reminder_links → 0003_privacy_consent
+0003_privacy_consent (head)
 No new upgrade operations detected.
 ```
 
-También se compiló el DDL de las cinco tablas con el dialecto MySQL, incluidas las columnas nuevas:
+Columnas nuevas verificadas:
 
 - `users.updated_at`
+- `users.privacy_accepted_at`
+- `users.privacy_policy_version`
 - `reminders.category_id`
 - `reminders.transaction_id` (único, `SET NULL`)
 - `reminders.start_date`
-
-Esto confirma que los modelos y la migración coinciden en el dialecto probado. **No confirma** el comportamiento exacto de MySQL.
 
 ---
 

@@ -17,12 +17,14 @@ from app.database.models.category import Category
 from app.database.models.reminder import Reminder
 from app.database.models.savings_goal import SavingsGoal
 from app.database.models.transaction import Transaction
+from app.legal import PRIVACY_POLICY_VERSION
 from app.repositories.category_repository import CategoryRepository
 from app.repositories.user_repository import UserRepository
 from app.schemas.user import PasswordChange, ProfileUpdate, UserCreate
 from app.services.defaults import DEFAULT_CATEGORIES
 from app.services.dto import UserDTO
 from app.utils.logging import get_logger
+from app.utils.time import utc_now
 
 logger = get_logger(__name__)
 
@@ -34,6 +36,12 @@ class AuthService:
         self.categories = CategoryRepository(session)
 
     def register(self, payload: UserCreate) -> UserDTO:
+        if not payload.accept_privacy_policy:
+            raise DataValidationError(
+                "Debes aceptar los términos y la política de tratamiento de datos "
+                "personales para crear la cuenta."
+            )
+
         email = payload.email.strip().lower()
         if self.users.email_in_use(email):
             raise ConflictError("El correo electrónico ya está registrado.")
@@ -43,6 +51,8 @@ class AuthService:
                 full_name=payload.full_name,
                 email=email,
                 password_hash=hash_password(payload.password),
+                privacy_accepted_at=utc_now(),
+                privacy_policy_version=PRIVACY_POLICY_VERSION,
             )
             for name, kind, description in DEFAULT_CATEGORIES:
                 self.categories.add(

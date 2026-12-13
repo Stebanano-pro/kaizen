@@ -3,9 +3,10 @@ from __future__ import annotations
 import pytest
 
 from app.core.auth import require_authenticated, resolve_authenticated_user
-from app.core.exceptions import AuthenticationError, ConflictError
+from app.core.exceptions import AuthenticationError, ConflictError, DataValidationError
 from app.core.security import verify_password
 from app.database.models import User
+from app.legal import PRIVACY_POLICY_VERSION
 from app.schemas.user import PasswordChange, ProfileUpdate, UserCreate
 from app.services.auth_service import AuthService
 
@@ -20,9 +21,28 @@ def test_register_creates_user_and_default_categories(database, register_user) -
         assert entity is not None
         assert entity.password_hash != "Clave1234"
         assert verify_password("Clave1234", entity.password_hash)
+        assert entity.privacy_accepted_at is not None
+        assert entity.privacy_policy_version == PRIVACY_POLICY_VERSION
         categories = AuthService(session).categories.list_with_counts(user.id)
         assert len(categories) == 10
         assert {category.kind.value for category, _ in categories} == {"income", "expense"}
+
+
+def test_register_rejects_missing_privacy_consent(database) -> None:
+    # Simula una llamada que evadió la validación de Pydantic. El servicio
+    # también debe negarse a crear la cuenta sin consentimiento.
+    payload = UserCreate.model_construct(
+        full_name="Ana Pérez",
+        email="ana@example.com",
+        password="Clave1234",
+        accept_privacy_policy=False,
+    )
+    with database.session() as session:
+        with pytest.raises(DataValidationError):
+            AuthService(session).register(payload)
+
+    with database.session() as session:
+        assert AuthService(session).users.get_by_email("ana@example.com") is None
 
 
 def test_duplicate_email_is_rejected_case_insensitively(database, register_user) -> None:
@@ -34,6 +54,7 @@ def test_duplicate_email_is_rejected_case_insensitively(database, register_user)
                     full_name="Otra Ana",
                     email="ANA@EXAMPLE.COM",
                     password="Clave1234",
+                    accept_privacy_policy=True,
                 )
             )
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 from nicegui import ui
 
 from app.core.auth import clear_session
+from app.legal import PRIVACY_POLICY_PATH
 from app.services.dto import UserDTO
 from app.ui.theme import apply_theme
 from app.utils.formatting import format_date, initials
@@ -82,6 +83,11 @@ def render_shell(user: UserDTO, *, active: str, page_title: str) -> ui.column:
             ):
                 ui.icon("person_outline")
                 ui.label("Perfil")
+            with ui.element("div").classes("kz-nav-item").on(
+                "click", lambda _=None: _go(PRIVACY_POLICY_PATH)
+            ):
+                ui.icon("privacy_tip")
+                ui.label("Tratamiento de datos")
             with ui.element("div").classes("kz-drawer-user").style("margin-top: 14px"):
                 ui.label(initials(user.full_name)).classes("kz-avatar small")
                 with ui.element("div"):

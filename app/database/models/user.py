@@ -28,6 +28,16 @@ class User(Base):
         default=utc_now,
         onupdate=utc_now,
     )
+    privacy_accepted_at: Mapped[datetime | None] = mapped_column(
+        DateTime,
+        nullable=True,
+        comment="Fecha UTC en que el usuario aceptó la política de datos.",
+    )
+    privacy_policy_version: Mapped[str | None] = mapped_column(
+        String(20),
+        nullable=True,
+        comment="Versión de la política aceptada por el usuario.",
+    )
 
     categories: Mapped[list["Category"]] = relationship(
         back_populates="user",
