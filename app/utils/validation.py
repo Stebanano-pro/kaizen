@@ -22,7 +22,9 @@ FIELD_LABELS = {
     "target_amount": "Monto objetivo",
     "deadline": "Fecha límite",
     "due_date": "Fecha límite",
+    "start_date": "Fecha de inicio",
     "title": "Título",
+    "transaction_id": "Movimiento",
 }
 
 

@@ -31,12 +31,22 @@ def test_all_pages_are_registered() -> None:
 def test_private_pages_use_the_authenticated_decorator() -> None:
     import inspect
 
-    from app.ui.pages import categories, dashboard, profile, savings_goals, transactions
+    from app.ui.pages import (
+        categories,
+        dashboard,
+        profile,
+        reminders,
+        reports,
+        savings_goals,
+        transactions,
+    )
 
     expected = {
         categories: "/categories",
         dashboard: "/dashboard",
         profile: "/profile",
+        reminders: "/reminders",
+        reports: "/reports",
         savings_goals: "/savings-goals",
         transactions: "/transactions",
     }

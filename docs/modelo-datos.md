@@ -1,6 +1,6 @@
 # Modelo de datos de Kaizen
 
-Persistencia definitiva: **MySQL 8.x**, charset `utf8mb4`, collation `utf8mb4_unicode_ci`. La migración inicial vive en `migrations/versions/0001_initial.py`.
+Persistencia definitiva: **MySQL 8.x**, charset `utf8mb4`, collation `utf8mb4_unicode_ci`. El esquema se construye con las migraciones `migrations/versions/0001_initial.py` y `0002_reminder_payment_links.py`.
 
 ---
 
@@ -30,6 +30,7 @@ Todas las relaciones usan `ON DELETE CASCADE` desde `users`, salvo `transactions
 | `password_hash` | `VARCHAR(255)` | NOT NULL; Argon2id |
 | `is_active` | `BOOLEAN` | NOT NULL, por defecto `true` |
 | `created_at` | `DATETIME` | NOT NULL, UTC sin zona |
+| `updated_at` | `DATETIME` | NULL; se actualiza al editar el perfil (migración `0002`) |
 
 El correo se normaliza a minúsculas en la capa de aplicación antes de guardar o buscar.
 
@@ -51,6 +52,7 @@ Restricciones e índices:
 - `uq_categories_user_name_kind (user_id, name, kind)`: evita duplicados por usuario y tipo. La comparación de duplicados en el servicio es insensible a mayúsculas; MySQL con `utf8mb4_unicode_ci` también lo es.
 - `ix_categories_user_kind (user_id, kind)`.
 - El tipo (`income`/`expense`) es parte de la categoría, no de la transacción.
+- El E-R del documento propone `color`, `icono` y `es_predeterminada`; no se implementaron porque ningún RF los exige. Quedan como mejora visual futura.
 
 ### Categorías iniciales
 
@@ -102,7 +104,7 @@ if payload.kind is not None and payload.kind != category.kind:
 
 ---
 
-## 5. `savings_goals` (modelo listo, UI pendiente)
+## 5. `savings_goals` (modelo listo, trabajo futuro)
 
 | Columna | Tipo | Restricciones |
 |---|---|---|
@@ -119,20 +121,23 @@ if payload.kind is not None and payload.kind != category.kind:
 
 Índice `ix_goals_user_status (user_id, status)`.
 
-La tabla existe desde la migración inicial, pero el CRUD y los indicadores no forman parte de esta entrega.
+La tabla existe desde la migración inicial, pero el CRUD y los indicadores no forman parte de esta entrega. El documento académico difiere explícitamente la interfaz de metas de ahorro a “Trabajo futuro”; por eso no se contabiliza como incumplimiento.
 
 ---
 
-## 6. `reminders` (modelo listo, UI pendiente)
+## 6. `reminders` (RF10 implementado)
 
 | Columna | Tipo | Restricciones |
 |---|---|---|
 | `id` | `INT` | PK |
 | `user_id` | `INT` | FK `users.id`, CASCADE |
+| `category_id` | `INT` | FK `categories.id`, NULL, `ON DELETE SET NULL` |
+| `transaction_id` | `INT` | FK `transactions.id`, NULL, `UNIQUE`, `ON DELETE SET NULL` |
 | `title` | `VARCHAR(120)` | NOT NULL |
 | `description` | `VARCHAR(500)` | NULL |
 | `amount` | `NUMERIC(14,2)` | NULL, `CHECK amount IS NULL OR amount > 0` |
-| `due_date` | `DATE` | NOT NULL |
+| `start_date` | `DATE` | NULL; inicio opcional del rango de pago |
+| `due_date` | `DATE` | NOT NULL; fecha límite |
 | `status` | `VARCHAR(16)` | `pending`, `completed`, `dismissed` |
 | `created_at` | `DATETIME` | NOT NULL |
 
@@ -140,6 +145,15 @@ La tabla existe desde la migración inicial, pero el CRUD y los indicadores no f
 
 - `ix_reminders_user_due_date (user_id, due_date)`.
 - `ix_reminders_user_status (user_id, status)`.
+- `uq_reminders_transaction_id (transaction_id)`: impide que dos recordatorios apunten al mismo gasto.
+
+### Ciclo de vida
+
+1. El recordatorio nace en `pending`.
+2. Al marcar pagado se exige monto y categoría de gasto; se crea una transacción real, se guarda `transaction_id` y el estado pasa a `completed`.
+3. La interfaz deriva “Vencido” o “Por vencer” comparando `due_date` con la fecha actual.
+4. Si se elimina el recordatorio pagado, el gasto **se conserva** y `transaction_id` queda en `NULL`.
+5. Si se elimina la cuenta, `AuthService` borra primero los vínculos y luego las entidades en orden explícito, evitando el `RESTRICT` de `transactions.category_id`.
 
 ---
 
@@ -167,19 +181,33 @@ La tabla existe desde la migración inicial, pero el CRUD y los indicadores no f
 
 Se persisten como cadenas controladas, no como `ENUM` nativo de MySQL, para facilitar migraciones y pruebas.
 
+Equivalencias con el documento:
+
+| Documento | Implementación | Etiqueta de interfaz |
+|---|---|---|
+| `pendiente` | `pending` | Pendiente / Por vencer / Vencido |
+| `pagado` | `completed` | Pagado |
+| `vencido` (derivado) | `pending` con `due_date` pasada | Vencido |
+| — | `dismissed` | Omitido (reservado) |
+
+El estado “vencido” no se almacena: se deriva de la fecha para que no quede obsoleto al pasar el tiempo.
+
 ---
 
 ## 8. Integridad y borrado
 
 | Acción | Efecto |
 |---|---|
-| Borrar usuario | CASCADE borra categorías, transacciones, metas y recordatorios |
+| Borrar usuario | Orden explícito en `AuthService`: vínculos de recordatorios → recordatorios → transacciones → categorías → usuario |
 | Borrar categoría con movimientos | RESTRICT en BD + `ConflictError` en servicio |
 | Borrar categoría sin movimientos | Permitido |
+| Borrar categoría asociada a un recordatorio | `category_id` queda en `NULL` (`SET NULL`) |
+| Borrar recordatorio pagado | El gasto se conserva; `transaction_id` queda en `NULL` |
 | Cambiar tipo de categoría con movimientos | Bloqueado por el servicio |
 | Insertar monto ≤ 0 | Rechazado por Pydantic y por `CHECK` |
 | Insertar categoría duplicada | Rechazado por `UNIQUE` y por servicio |
 | Insertar transacción con categoría inexistente | Rechazado por FK |
+| Marcar pagado dos veces | Rechazado por estado y por prueba de servicio |
 
 Las pruebas `tests/test_models_constraints.py` insertan datos inválidos directamente para comprobar que la base de datos también rechaza lo que el servicio ya valida.
 
@@ -195,4 +223,13 @@ Comandos:
 .\.venv\Scripts\python.exe -m alembic check
 ```
 
-En este equipo la migración se aplicó y verificó sobre una base SQLite temporal con `KAIZEN_ENVIRONMENT=testing`. La ejecución sobre MySQL real queda pendiente porque el servidor no está instalado.
+En este equipo las migraciones `0001` y `0002` se aplicaron y verificaron sobre una base SQLite temporal con `KAIZEN_ENVIRONMENT=testing`. El DDL de las cinco tablas se compiló con el dialecto MySQL. La ejecución sobre un servidor MySQL real queda pendiente porque el servidor no está instalado.
+
+### Diferencias deliberadas frente al E-R del documento
+
+| E-R | Implementación | Motivo |
+|---|---|---|
+| `categorias.color/icono/es_predeterminada` | No existen | Ningún RF los exige; mejora visual futura. |
+| `movimientos.tipo` | Se deriva de `categories.kind` | Evita contradicciones entre movimiento y categoría. |
+| `movimientos.categoria_id` nullable | `NOT NULL` | Todo movimiento debe estar clasificado. |
+| `recordatorios.estado` con `vencido` | `pending` + fecha | El vencimiento se calcula y no se desactualiza. |

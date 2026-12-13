@@ -72,4 +72,41 @@ def expense_donut(summary: FinanceSummary, *, currency: str = "COP") -> go.Figur
     return figure
 
 
-__all__ = ["expense_donut"]
+def income_expense_bar(summary: FinanceSummary, *, currency: str = "COP") -> go.Figure:
+    """Barras interactivas de ingresos frente a gastos del periodo (RF06)."""
+    figure = go.Figure(
+        data=[
+            go.Bar(
+                x=["Ingresos", "Gastos"],
+                y=[float(summary.income), float(summary.expense)],
+                marker={"color": [PRIMARY, "#B45309"], "line": {"width": 0}},
+                text=[format_money(summary.income, currency=currency),
+                      format_money(summary.expense, currency=currency)],
+                textposition="outside",
+                cliponaxis=False,
+                hovertemplate="<b>%{x}</b><br>%{text}<extra></extra>",
+                width=0.52,
+            )
+        ]
+    )
+    figure.update_layout(
+        margin={"l": 10, "r": 10, "t": 26, "b": 10},
+        showlegend=False,
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font={"family": "Inter, Segoe UI, sans-serif", "color": BODY},
+        yaxis={
+            "gridcolor": "#EDF1EC",
+            "zeroline": False,
+            "tickprefix": "$ ",
+            "separatethousands": True,
+            "tickfont": {"size": 10, "color": MUTED},
+        },
+        xaxis={"tickfont": {"size": 11, "color": BODY}},
+        hoverlabel={"font": {"family": "Inter, Segoe UI, sans-serif"}},
+        bargap=0.45,
+    )
+    return figure
+
+
+__all__ = ["expense_donut", "income_expense_bar"]

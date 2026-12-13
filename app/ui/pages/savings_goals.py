@@ -14,17 +14,19 @@ def savings_goals_page(user: UserDTO) -> None:
         eyebrow="Planificación",
         title="Metas de ahorro",
         subtitle=(
-            "Define objetivos concretos y observa tu avance. Esta sección se encuentra "
-            "en preparación; todavía no registra metas ni montos."
+            "Define objetivos concretos y observa tu avance. Esta funcionalidad está "
+            "identificada como trabajo futuro en el documento académico y queda fuera "
+            "del alcance de esta entrega; no simula metas ni montos."
         ),
     )
     placeholder_panel(
         icon="savings",
-        title="El módulo de metas aún no está habilitado",
+        title="Metas de ahorro: trabajo futuro",
         description=(
-            "El diseño de la base de datos ya contempla nombre, descripción, monto "
-            "objetivo, monto acumulado, fecha de inicio, fecha límite y estado. "
-            "La interfaz se implementará en un incremento posterior, sin datos de ejemplo."
+            "El documento académico incluye esta funcionalidad en la sección «Trabajo "
+            "futuro». El diseño de la base de datos ya contempla nombre, descripción, "
+            "monto objetivo, monto acumulado, fecha de inicio, fecha límite y estado, "
+            "pero la interfaz se implementará después de finalizar el proyecto académico."
         ),
         planned_items=[
             "Crear y editar metas de ahorro",
@@ -34,7 +36,7 @@ def savings_goals_page(user: UserDTO) -> None:
         ],
         note=(
             "Estado honesto: la tabla savings_goals existe en el modelo y en la migración, "
-            "pero el CRUD y sus indicadores todavía no forman parte de esta entrega."
+            "pero el CRUD y sus indicadores están expresamente aplazados (trabajo futuro)."
         ),
     )
 

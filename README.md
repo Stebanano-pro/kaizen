@@ -1,6 +1,8 @@
 # Kaizen · Finanzas personales
 
-Kaizen es una aplicación web académica de finanzas personales construida **íntegramente en Python** con **NiceGUI**, **SQLAlchemy 2.x** y **MySQL**. Permite registrar ingresos y gastos manuales, organizarlos por categorías y consultar el balance del periodo en un dashboard con datos reales.
+Kaizen es una aplicación web académica de finanzas personales construida **íntegramente en Python** con **NiceGUI**, **SQLAlchemy 2.x** y **MySQL**. Permite registrar ingresos y gastos manuales, organizarlos por categorías, consultar el balance en un dashboard con gráficos, gestionar recordatorios de pago y descargar reportes reales en Excel y PDF.
+
+**Versión actual:** 0.2.0 · **Auditoría:** [`docs/auditoria/informe_auditoria.md`](docs/auditoria/informe_auditoria.md).
 
 > **Proyecto académico — Seminario de Grado · Universidad ECCI.**
 > Kaizen no solicita datos bancarios, no sincroniza entidades financieras y no procesa pagos. Todos los movimientos se registran manualmente.
@@ -11,25 +13,25 @@ Kaizen es una aplicación web académica de finanzas personales construida **ín
 
 ## 1. Estado de esta entrega
 
-Esta primera entrega funcional cubre los incrementos 1 y 2 del documento académico, más el dashboard con gráficos y el perfil de usuario:
+La entrega 0.2.0 cubre los requerimientos funcionales del documento académico (RF01–RF10), salvo la interfaz de metas de ahorro, que el propio documento define como trabajo futuro:
 
 | Área | Estado |
 |---|---|
 | Estructura modular, configuración y logging | ✅ Implementado |
-| Registro, inicio y cierre de sesión | ✅ Implementado |
+| Registro, inicio y cierre de sesión con bloqueo por intentos | ✅ Implementado |
 | Protección de rutas privadas | ✅ Implementado |
-| Dashboard con ingresos, gastos, balance y dona por categoría | ✅ Implementado |
+| Dashboard con ingresos, gastos, balance, barras y dona | ✅ Implementado |
 | CRUD de categorías | ✅ Implementado |
 | CRUD de transacciones con filtros | ✅ Implementado |
-| Perfil y cambio de contraseña | ✅ Implementado |
-| Migración inicial de MySQL con Alembic | ✅ Implementado y validado en SQLite de pruebas |
-| Pruebas automatizadas | ✅ 67 pruebas aprobadas |
-| Metas de ahorro | 🟡 Modelo y tabla listos; interfaz pendiente |
-| Recordatorios | 🟡 Modelo y tabla listos; interfaz pendiente |
-| Reportes Excel/PDF | 🟡 Dependencias listas; exportación pendiente |
+| Perfil, cambio de contraseña y eliminación de cuenta | ✅ Implementado |
+| Recordatorios de pago y conversión a gasto real | ✅ Implementado |
+| Reportes con exportación Excel/PDF | ✅ Implementado |
+| Migraciones de MySQL con Alembic (`0001`, `0002`) | ✅ Implementado y validado en SQLite de pruebas |
+| Pruebas automatizadas | ✅ 89 pruebas aprobadas |
+| Metas de ahorro | ⚪ Trabajo futuro explícito del documento; sin interfaz |
 | Verificación contra un servidor MySQL real | ⛔ Pendiente en este equipo (MySQL no instalado) |
 
-El detalle completo está en [`docs/estado.md`](docs/estado.md).
+El detalle completo está en [`docs/estado.md`](docs/estado.md), [`docs/auditoria/matriz_trazabilidad.md`](docs/auditoria/matriz_trazabilidad.md) y [`docs/auditoria/informe_auditoria.md`](docs/auditoria/informe_auditoria.md).
 
 ---
 
@@ -43,7 +45,11 @@ El detalle completo está en [`docs/estado.md`](docs/estado.md).
 |---|---|
 | ![Categorías](docs/capturas/categorias.png) | ![Móvil](docs/capturas/movil-dashboard.png) |
 
-Las capturas se generaron durante una prueba de humo real del flujo registro → login → dashboard → categorías → transacciones → perfil → cierre de sesión.
+| Dashboard con datos (auditoría 0.2.0) | Reportes y exportación |
+|---|---|
+| ![Dashboard con datos](docs/capturas/audit-dashboard-datos.png) | ![Reportes](docs/capturas/audit-reportes.png) |
+
+Las capturas se generaron durante pruebas reales del flujo registro → login → dashboard → categorías → transacciones → recordatorios → reportes → perfil. Las imágenes `audit-*` corresponden a la verificación de la versión 0.2.0 y usan una cuenta desechable eliminada al finalizar.
 
 ---
 
@@ -73,25 +79,29 @@ E:\Kaizen
 ├── app/
 │   ├── main.py                  # Arranque, logging, chequeo de BD y ui.run
 │   ├── config.py                # Settings con variables KAIZEN_*
-│   ├── core/                    # Seguridad, sesión y excepciones de dominio
+│   ├── core/                    # Seguridad, sesión, throttling y excepciones
 │   ├── database/
 │   │   ├── connection.py        # Engine, sesiones y unidad de trabajo
 │   │   └── models/              # User, Category, Transaction, SavingsGoal, Reminder
 │   ├── schemas/                 # Entradas Pydantic
 │   ├── repositories/            # Consultas acotadas al usuario
-│   ├── services/                # Reglas de negocio y DTO
+│   ├── services/
+│   │   ├── reminder_service.py  # Reglas de recordatorios y pago (RF10)
+│   │   └── export_service.py    # Generación real de Excel y PDF (RF08)
 │   ├── ui/
 │   │   ├── theme.py             # Paleta y CSS responsive
 │   │   ├── layout.py            # Shell privado: drawer, header y logout
 │   │   ├── page.py              # Decorador authenticated_page
 │   │   ├── components/          # Tarjetas, gráficos, feedback
-│   │   └── pages/               # Login, registro, dashboard, CRUD, perfil
+│   │   └── pages/               # Login, registro, dashboard, CRUD, perfil, recordatorios, reportes
 │   └── utils/                   # Fechas, periodos, formato, logging
 ├── migrations/
 │   ├── env.py
-│   └── versions/0001_initial.py
-├── tests/                       # 67 pruebas automatizadas
-├── docs/                        # Arquitectura, modelo, decisiones, estado, pruebas
+│   └── versions/
+│       ├── 0001_initial.py
+│       └── 0002_reminder_payment_links.py
+├── tests/                       # 89 pruebas automatizadas
+├── docs/                        # Arquitectura, modelo, decisiones, estado, pruebas, auditoría
 ├── php/                         # Prototipo legado (no forma parte de la app Python)
 ├── css/                         # Prototipo legado (no forma parte de la app Python)
 ├── .env.example
@@ -125,7 +135,7 @@ Más detalle: [`docs/arquitectura.md`](docs/arquitectura.md) y [`docs/modelo-dat
 
 - Windows 10/11 con PowerShell.
 - Python 3.13 instalado y disponible como `python`.
-- MySQL Server 8.x (obligatorio para la aplicación).
+- MySQL Server 8.x o MariaDB 10.x (obligatorio para la aplicación). XAMPP incluye MariaDB y es válido para desarrollo local.
 - Git opcional.
 
 Verifica Python:
@@ -159,6 +169,11 @@ Copia el resultado en `KAIZEN_SECRET_KEY` dentro de `.env`. Nunca versiones `.en
 ---
 
 ## 7. Configuración de MySQL
+
+> Si usas el XAMPP que acompaña al proyecto, sigue la guía específica
+> [`docs/configuracion-mysql-xampp.md`](docs/configuracion-mysql-xampp.md).
+> Allí están las rutas, comandos, credenciales de desarrollo, migraciones y
+> recuperación de errores de MariaDB.
 
 ### 7.1 Instalar y arrancar MySQL
 
@@ -248,7 +263,7 @@ La aplicación **rechaza SQLite** en desarrollo y producción. SQLite solo se pe
 .\.venv\Scripts\python.exe -m alembic check
 ```
 
-La migración `0001_initial` crea `users`, `categories`, `transactions`, `savings_goals` y `reminders`, con claves foráneas, restricciones `CHECK`, índices y collation `utf8mb4_unicode_ci`.
+La migración `0001_initial` crea `users`, `categories`, `transactions`, `savings_goals` y `reminders`, con claves foráneas, restricciones `CHECK`, índices y collation `utf8mb4_unicode_ci`. La migración `0002_reminder_payment_links` añade de forma aditiva `users.updated_at`, `reminders.category_id`, `reminders.transaction_id` (único, `ON DELETE SET NULL`) y `reminders.start_date`.
 
 Si necesitas revertir todo:
 
@@ -285,7 +300,7 @@ Flujo inicial:
 Resultado de esta entrega:
 
 ```text
-67 passed
+89 passed
 ```
 
 Las pruebas usan SQLite en un archivo temporal **solo dentro de pytest**. No cambian la configuración de la aplicación ni la persistencia MySQL.
@@ -294,9 +309,12 @@ Cobertura funcional:
 
 - Configuración y validación de secretos/URL de base de datos.
 - Hashing Argon2id, verificación, rehash y filtro de logs sensibles.
-- Esquemas Pydantic: correo, contraseña, montos, fechas y filtros.
-- Registro, login, cuentas inactivas, perfil y cambio de contraseña.
+- Esquemas Pydantic: correo, contraseña, montos, fechas, filtros y recordatorios.
+- Registro, login, cuentas inactivas, perfil, cambio de contraseña y borrado de cuenta.
+- Bloqueo temporal de login tras intentos fallidos.
 - Categorías y transacciones: CRUD, duplicados, totales, filtros y dashboard.
+- Recordatorios: CRUD, validación de categoría, pago con gasto real y doble pago.
+- Exportación Excel/PDF y estructura de los gráficos.
 - Aislamiento estricto entre dos usuarios.
 - Restricciones de base de datos: correo único, monto positivo, categoría única, tipo válido, FK de categoría.
 - Formato de dinero/fechas, periodos y años bisiestos.
@@ -316,9 +334,12 @@ Detalle: [`docs/pruebas.md`](docs/pruebas.md).
 - Los mensajes al usuario no exponen trazas, SQL ni credenciales.
 - Un filtro de logging redacta mensajes que contengan contraseñas, hashes o claves.
 - `KAIZEN_SESSION_HTTPS_ONLY=true` es obligatorio en producción.
+- El cambio de correo y la eliminación de cuenta exigen la contraseña actual.
+- El login bloquea temporalmente un correo tras 5 fallos en 15 minutos.
+- Una cuenta inactiva o eliminada devuelve el mismo mensaje genérico que unas credenciales incorrectas.
 - `.env`, bases SQLite, logs y cachés están excluidos por `.gitignore`.
 
-Pendientes de seguridad para siguientes fases: limitación de intentos de login, recuperación de contraseña, verificación de correo, segundo factor, auditoría de eventos y política de rotación de secretos.
+Pendientes de seguridad para siguientes fases: recuperación de contraseña, verificación de correo, segundo factor, auditoría de eventos, política de rotación de secretos y bloqueo de login compartido entre procesos.
 
 ---
 
@@ -341,22 +362,23 @@ La carpeta `php/` contiene un prototipo anterior con credenciales de base de dat
 - Login/logout con sesión firmada.
 - Dashboard por periodo: mes actual, mes anterior, últimos 30 días y año actual.
 - Tarjetas de ingresos, gastos, balance y número de movimientos.
-- Dona Plotly de gastos por categoría.
+- Gráfico de barras de ingresos vs. gastos y dona de gastos por categoría.
 - CRUD de categorías con protección ante duplicados y categorías con movimientos.
 - CRUD de transacciones con fecha, descripción, monto y categoría.
 - Filtros por fecha, tipo, categoría y texto; totales filtrados.
-- Perfil: nombre, correo y cambio de contraseña.
+- Perfil: nombre, correo, cambio de contraseña y eliminación de cuenta.
+- Recordatorios de pago: creación, edición, borrado, estados y pago que genera un gasto real.
+- Reportes con filtros, vista previa y descarga real en Excel/PDF.
+- Bloqueo temporal tras intentos fallidos de login.
 - Diseño responsive con drawer móvil.
-- Migración inicial y pruebas automatizadas.
+- Migraciones `0001` y `0002`, y 89 pruebas automatizadas.
 
 ### Pendientes
 
 - Verificación contra MySQL real en este equipo.
-- CRUD de metas de ahorro y aportes.
-- CRUD de recordatorios y avisos de vencimiento.
-- Exportación a Excel y PDF.
-- Reportes históricos y comparación entre periodos.
-- Recuperación de contraseña, verificación de correo y limitación de intentos.
+- Interfaz de metas de ahorro y aportes (trabajo futuro del documento).
+- Recuperación de contraseña y verificación de correo.
+- Compatibilidad verificada en Firefox y Edge.
 - Datos de demostración opcionales para docencia (hoy no se crean datos ficticios).
 - Despliegue con HTTPS y configuración de producción.
 
@@ -368,9 +390,10 @@ La carpeta `php/` contiene un prototipo anterior con credenciales de base de dat
 2. **Zona horaria.** Las fechas de negocio usan la fecha civil del servidor; no hay zona horaria por usuario.
 3. **Sesión en memoria de NiceGUI.** El almacenamiento de usuario está firmado, pero no es un sistema de identidad federada.
 4. **Sin recuperación de cuenta.** Si se pierde la contraseña, no existe flujo de restablecimiento.
-5. **Sin límite de intentos.** No hay protección contra fuerza bruta más allá del costo de Argon2id.
+5. **Bloqueo de login en memoria.** Protege un proceso; no se comparte entre varias instancias.
 6. **Prototipo legado inseguro.** `php/conexion.php` contiene credenciales; no debe publicarse.
-7. **Reportes y metas son placeholders honestos.** No simulan funcionalidad ni generan archivos vacíos.
+7. **Metas de ahorro es trabajo futuro.** El modelo existe, pero no la interfaz; no se simula funcionalidad.
+8. **Sin verificación plena de compatibilidad.** El E2E se ejecutó en Chromium; Firefox y Edge quedan pendientes.
 
 ---
 
@@ -381,6 +404,8 @@ La carpeta `php/` contiene un prototipo anterior con credenciales de base de dat
 - [`docs/decisiones.md`](docs/decisiones.md) — decisiones técnicas y sus motivos.
 - [`docs/estado.md`](docs/estado.md) — matriz implementado/pendiente y evidencias.
 - [`docs/pruebas.md`](docs/pruebas.md) — estrategia, comandos y resultados.
+- [`docs/auditoria/matriz_trazabilidad.md`](docs/auditoria/matriz_trazabilidad.md) — trazabilidad RF/RNF y porcentajes.
+- [`docs/auditoria/informe_auditoria.md`](docs/auditoria/informe_auditoria.md) — hallazgos, correcciones y pendientes.
 
 ---
 

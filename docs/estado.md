@@ -1,16 +1,19 @@
 # Estado de la entrega
 
-**Versión:** 0.1.0
-**Fecha de cierre:** 9 de diciembre de 2026
-**Alcance:** primera base funcional de Kaizen (incrementos 1 y 2 del documento, más dashboard y perfil).
+**Versión:** 0.2.0
+**Fecha de cierre:** 11 de diciembre de 2026
+**Alcance:** requerimientos funcionales RF01–RF10 del documento académico, salvo la interfaz de metas de ahorro, que el documento define como trabajo futuro.
+**Auditoría:** [`informe_auditoria.md`](auditoria/informe_auditoria.md) · [`matriz_trazabilidad.md`](auditoria/matriz_trazabilidad.md)
 
 ---
 
 ## 1. Resumen ejecutivo
 
-Kaizen ya es una aplicación ejecutable con autenticación, dashboard, categorías y transacciones sobre una arquitectura modular en Python. La migración inicial de MySQL está escrita con Alembic. La suite automatizada tiene **67 pruebas aprobadas**. El flujo completo de interfaz se verificó en navegador con una base SQLite temporal en modo `testing`.
+Kaizen es una aplicación ejecutable con autenticación, dashboard, categorías, transacciones, perfil, recordatorios de pago y reportes con exportación real a Excel/PDF. La arquitectura modular en Python se mantiene y la migración `0002` añade los vínculos necesarios para convertir recordatorios en gastos reales.
 
-La verificación contra un servidor MySQL real **no se pudo completar en este equipo** porque MySQL no está instalado ni existe un servicio activo. Esta limitación se declara explícitamente y no se presenta como si estuviera resuelta.
+La suite automatizada tiene **89 pruebas aprobadas**. El flujo completo se verificó en navegador Chromium con una base SQLite temporal en modo `testing`, incluida la descarga de un `.xlsx` y un `.pdf` válidos y la eliminación de cuenta con cascada.
+
+La verificación contra un servidor MySQL real **no se pudo completar en este equipo** porque MySQL no está instalado ni existe un servicio activo. Esta limitación se declara explícitamente y no se presenta como resuelta.
 
 ---
 
@@ -21,46 +24,50 @@ La verificación contra un servidor MySQL real **no se pudo completar en este eq
 | Configuración y logging | — | — | — | — | ✅ | ✅ Implementado |
 | Seguridad de contraseñas | — | — | — | — | ✅ | ✅ Implementado |
 | Registro / login / logout | `users` | ✅ | ✅ | ✅ | ✅ | ✅ Implementado |
+| Bloqueo de intentos de login | — | — | ✅ | ✅ | ✅ | ✅ Implementado (en memoria) |
 | Protección de rutas | — | — | ✅ | ✅ | ✅ | ✅ Implementado |
-| Dashboard | — | — | ✅ | ✅ | ✅ | ✅ Implementado |
+| Dashboard y gráficos | — | — | ✅ | ✅ | ✅ | ✅ Implementado |
 | Categorías | `categories` | ✅ | ✅ | ✅ | ✅ | ✅ Implementado |
 | Transacciones | `transactions` | ✅ | ✅ | ✅ | ✅ | ✅ Implementado |
-| Perfil y contraseña | `users` | ✅ | ✅ | ✅ | ✅ | ✅ Implementado |
-| Metas de ahorro | `savings_goals` | ✅ | ❌ | Placeholder | ❌ | 🟡 Modelo listo |
-| Recordatorios | `reminders` | ✅ | ❌ | Placeholder | ❌ | 🟡 Modelo listo |
-| Reportes Excel/PDF | — | — | ❌ | Placeholder | ❌ | 🟡 Dependencias listas |
+| Perfil, contraseña y borrado | `users` | ✅ | ✅ | ✅ | ✅ | ✅ Implementado |
+| Recordatorios y pago | `reminders` | ✅ `0002` | ✅ | ✅ | ✅ | ✅ Implementado |
+| Reportes Excel/PDF | — | — | ✅ | ✅ | ✅ | ✅ Implementado |
+| Metas de ahorro | `savings_goals` | ✅ | ❌ | ❌ | ❌ | ⚪ Trabajo futuro explícito |
 | MySQL real | — | ✅ | ✅ | ✅ | ⛔ | ⛔ No verificable aquí |
 
-Leyenda: ✅ implementado y probado · 🟡 preparado pero no funcional · ⛔ bloqueado por el entorno.
+Leyenda: ✅ implementado y probado · ⚪ diferido por el documento · ⛔ bloqueado por el entorno.
 
 ---
 
 ## 3. Funcionalidad verificada en navegador
 
-Prueba de humo ejecutada con:
+Prueba ejecutada con:
 
 - `KAIZEN_ENVIRONMENT=testing`
-- `KAIZEN_DATABASE_URL=sqlite+pysqlite:///E:/Kaizen/.smoke.db`
+- `KAIZEN_DATABASE_URL=sqlite+pysqlite:///E:/Kaizen/.audit-smoke.db`
 - `KAIZEN_PORT=8099`
 - `KAIZEN_SHOW_BROWSER=false`
+- Navegador Chromium mediante `agent-browser`
 
 Flujo comprobado:
 
-1. Abrir `/login` y ver el diseño de escritorio.
-2. Navegar a `/register` y crear la cuenta `ana.smoke@example.com`.
-3. Iniciar sesión y llegar a `/dashboard`.
-4. Confirmar las 10 categorías iniciales en `/categories`.
-5. Crear un gasto de `45.000` en Alimentación.
-6. Crear un ingreso de `1.500.000` en Salario.
-7. Verificar el dashboard: ingresos `$ 1.500.000`, gastos `$ 45.000`, balance `$ 1.455.000`, 2 movimientos.
-8. Verificar la dona Plotly de gastos por categoría.
-9. Cambiar el periodo a **Mes anterior** y confirmar totales en cero y estado vacío.
-10. Abrir `/profile`, actualizar el nombre y cambiar la contraseña.
-11. Confirmar el cierre de sesión y el login con la nueva contraseña.
-12. Abrir `/dashboard` sin sesión y confirmar la redirección a `/login`.
-13. Reducir el viewport a 390 × 844 y comprobar el layout móvil y el drawer.
+1. Abrir `/register` y crear una cuenta desechable.
+2. Iniciar sesión y llegar a `/dashboard` con estado vacío honesto.
+3. Confirmar las 10 categorías iniciales en `/categories`.
+4. Crear la categoría de gasto “Mascotas Auditoría”.
+5. Registrar un gasto de `$ 85.000` y un ingreso de `$ 3.200.000`.
+6. Verificar el dashboard: ingresos `$ 3.200.000`, gastos `$ 85.000`, balance `$ 3.115.000`, 2 movimientos.
+7. Confirmar el gráfico de barras de ingresos vs. gastos y la dona por categoría.
+8. Crear un recordatorio con monto y categoría; verlo como “Por vencer”.
+9. Marcarlo como pagado y confirmar el gasto real de `$ 120.000` vinculado.
+10. Abrir `/reports`, revisar filtros y gráficos.
+11. Descargar Excel y PDF; validar ambos archivos.
+12. Intentar cambiar el correo sin contraseña actual y confirmar el rechazo.
+13. Intentar eliminar la cuenta con contraseña incorrecta y confirmar el rechazo.
+14. Eliminar la cuenta con la contraseña correcta; confirmar redirección y cascada en base.
+15. Intentar iniciar sesión con la cuenta eliminada; confirmar mensaje genérico.
 
-Capturas en [`docs/capturas/`](capturas/).
+Capturas en [`docs/capturas/`](capturas/) con prefijo `audit-`.
 
 ---
 
@@ -68,8 +75,7 @@ Capturas en [`docs/capturas/`](capturas/).
 
 ```text
 $ .\.venv\Scripts\python.exe -m pytest -q
-...................................................................      [100%]
-67 passed in 4.65s
+89 passed in 9.12s
 ```
 
 ```text
@@ -77,34 +83,48 @@ $ .\.venv\Scripts\python.exe -m alembic check
 No new upgrade operations detected.
 ```
 
+```text
+Migración aplicada: 0001_initial → 0002_reminder_links
+Revisión actual: 0002_reminder_links (head)
+DDL MySQL: compilación correcta de las cinco tablas
+```
+
 La comprobación de Alembic se ejecutó contra una base SQLite temporal en modo testing. No sustituye la validación contra MySQL.
+
+Exportaciones verificadas:
+
+| Archivo | Resultado |
+|---|---|
+| `kaizen_reporte_20261211_1925.xlsx` | OpenPyXL: hojas `Movimientos` y `Resumen por categoría`, 16 filas, 6 columnas. |
+| `kaizen_reporte_20261211_1925.pdf` | 3.248 bytes, cabecera `%PDF-` y cierre `%%EOF`. |
+
+Rendimiento local de exportación con 500 movimientos sintéticos: Excel `0,212 s`, PDF `0,483 s`.
 
 ---
 
 ## 5. Qué no está implementado
 
-- CRUD de metas de ahorro y aportes.
-- CRUD de recordatorios, estados y avisos.
-- Exportación real a `.xlsx` y `.pdf`.
-- Reportes históricos y comparación entre periodos.
+- Interfaz de metas de ahorro y aportes (trabajo futuro explícito del documento).
 - Recuperación de contraseña y verificación de correo.
-- Limitación de intentos de login.
 - Segundo factor de autenticación.
+- Bloqueo de login compartido entre procesos.
 - Datos de demostración precargados.
 - API pública para integraciones.
-- Despliegue en producción con HTTPS.
+- Despliegue en producción con HTTPS y monitoreo.
 
-Ninguno de estos puntos se simula en la interfaz. Las páginas correspondientes explican el estado real.
+Metas de ahorro no se simula: la página informa su estado real. El resto de puntos no forma parte de los RF del documento.
 
 ---
 
 ## 6. Limitaciones del entorno
 
-1. **MySQL no instalado.** `Test-NetConnection 127.0.0.1 -Port 3306` devolvió `False`; no hay servicio MySQL ni Docker disponible.
-2. **Sin Git.** El directorio no es un repositorio; no se hicieron commits ni push.
-3. **Prototipo legado.** `php/conexion.php` contiene credenciales hardcodeadas y debe sanearse antes de publicar.
-4. **Pruebas en SQLite.** Cubren servicios, restricciones y rutas, pero no el DDL exacto de MySQL ni su collation.
-5. **Sesión local.** No hay revocación global ni lista de dispositivos.
+1. **MySQL no instalado.** `Test-NetConnection 127.0.0.1 -Port 3306` no establece conexión; no hay servicio MySQL ni Docker disponible.
+2. **Compatibilidad parcial.** El E2E se ejecutó en Chromium; Firefox y Edge no se probaron.
+3. **Disponibilidad no medible.** No hay despliegue ni histórico para evaluar el 99 % de RNF03.
+4. **HTTPS no configurado en local.** El demo usa HTTP; producción exige `KAIZEN_SESSION_HTTPS_ONLY=true`.
+5. **Prototipo legado.** `php/conexion.php` contiene credenciales hardcodeadas y debe sanearse antes de publicar.
+6. **Pruebas en SQLite.** Cubren servicios, restricciones y rutas, pero no el DDL exacto de MySQL ni su collation.
+7. **Sesión local.** No hay revocación global ni lista de dispositivos.
 
 ---
 
@@ -113,10 +133,9 @@ Ninguno de estos puntos se simula en la interfaz. Las páginas correspondientes 
 1. Instalar MySQL 8.x, crear la base y el usuario, y ejecutar `alembic upgrade head` contra el servidor real.
 2. Ejecutar la suite y una prueba de humo contra MySQL, sin `KAIZEN_ENVIRONMENT=testing`.
 3. Añadir una prueba de integración MySQL marcada con `@pytest.mark.mysql`.
-4. Implementar el CRUD de metas de ahorro sobre el modelo ya migrado.
-5. Implementar recordatorios y avisos de vencimiento.
-6. Implementar exportación Excel/PDF con OpenPyXL y ReportLab.
-7. Añadir recuperación de contraseña y limitación de intentos.
+4. Probar el flujo completo en Firefox y Edge.
+5. Configurar HTTPS, `KAIZEN_SESSION_HTTPS_ONLY=true` y monitoreo de disponibilidad.
+6. Añadir recuperación de contraseña y verificación de correo.
+7. Añadir aviso de privacidad y consentimiento si se requiere cumplimiento formal.
 8. Sanear o eliminar el prototipo `php/` antes de publicar el repositorio.
-9. Configurar HTTPS y `KAIZEN_SESSION_HTTPS_ONLY=true` en producción.
-10. Inicializar Git y crear el primer commit solo con autorización expresa.
+9. Implementar la UI de metas de ahorro solo si se autoriza el siguiente incremento.

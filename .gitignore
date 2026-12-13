@@ -47,6 +47,13 @@ downloads/
 php/
 css/
 
+# XAMPP/MariaDB portátil usado solo para desarrollo local.
+# No se versiona: es una instalación completa, pesada y con datos locales.
+xampp/
+
+# Texto temporal extraído del documento académico.
+docs/_docx_raw.txt
+
 # Repositorio Git anidado accidental (evita que "git add ." falle)
 /kaizen/
 

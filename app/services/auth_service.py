@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from sqlalchemy import delete
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -12,6 +13,10 @@ from app.core.security import (
     needs_rehash,
     verify_password,
 )
+from app.database.models.category import Category
+from app.database.models.reminder import Reminder
+from app.database.models.savings_goal import SavingsGoal
+from app.database.models.transaction import Transaction
 from app.repositories.category_repository import CategoryRepository
 from app.repositories.user_repository import UserRepository
 from app.schemas.user import PasswordChange, ProfileUpdate, UserCreate
@@ -66,7 +71,8 @@ class AuthService:
 
         if not user.is_active:
             logger.warning("Inicio de sesión rechazado: cuenta inactiva id=%s", user.id)
-            raise AuthenticationError("La cuenta está desactivada.")
+            # Mensaje genérico: no se revela si el correo existe o está desactivado.
+            raise AuthenticationError()
 
         if needs_rehash(user.password_hash):
             self.users.update_password_hash(user, hash_password(password))
@@ -86,6 +92,15 @@ class AuthService:
             raise DataValidationError("No se encontró la cuenta del usuario.")
 
         email = payload.email.strip().lower()
+        if email != user.email:
+            # RF-09: cambiar el correo exige confirmar la contraseña actual.
+            if not payload.current_password:
+                raise AuthenticationError(
+                    "Para cambiar el correo electrónico debes ingresar tu contraseña actual."
+                )
+            if not verify_password(payload.current_password, user.password_hash):
+                raise AuthenticationError("La contraseña actual no es correcta.")
+
         if self.users.email_in_use(email, exclude_user_id=user_id):
             raise ConflictError("Ese correo electrónico ya está asociado a otra cuenta.")
 
@@ -98,6 +113,27 @@ class AuthService:
 
         logger.info("Perfil actualizado para usuario id=%s", user_id)
         return UserDTO.from_entity(user)
+
+    def delete_account(self, user_id: int, password: str) -> None:
+        """Elimina la cuenta y todos sus datos tras verificar la contraseña.
+
+        El borrado es explícito y ordenado para respetar la restricción
+        ``ON DELETE RESTRICT`` entre transacciones y categorías. No se puede
+        deshacer.
+        """
+        user = self.users.get_by_id(user_id)
+        if user is None:
+            raise DataValidationError("No se encontró la cuenta del usuario.")
+        if not verify_password(password, user.password_hash):
+            raise AuthenticationError("La contraseña no es correcta.")
+
+        self.session.execute(delete(Transaction).where(Transaction.user_id == user_id))
+        self.session.execute(delete(Reminder).where(Reminder.user_id == user_id))
+        self.session.execute(delete(SavingsGoal).where(SavingsGoal.user_id == user_id))
+        self.session.execute(delete(Category).where(Category.user_id == user_id))
+        self.session.delete(user)
+        self.session.flush()
+        logger.info("Cuenta eliminada (usuario id=%s)", user_id)
 
     def change_password(self, user_id: int, payload: PasswordChange) -> None:
         user = self.users.get_by_id(user_id)

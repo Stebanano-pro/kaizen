@@ -72,18 +72,48 @@ def test_profile_update_and_email_conflict(database, register_user) -> None:
     second = register_user(full_name="Beto Ruiz", email="beto@example.com")
 
     with database.session() as session:
+        # Cambiar el nombre no exige contraseña.
+        renamed = AuthService(session).update_profile(
+            first.id,
+            ProfileUpdate(full_name="Ana María Pérez", email="ana@example.com"),
+        )
+        assert renamed.full_name == "Ana María Pérez"
+
+        # Cambiar el correo exige la contraseña actual (RF-09).
+        with pytest.raises(AuthenticationError):
+            AuthService(session).update_profile(
+                first.id,
+                ProfileUpdate(full_name="Ana María Pérez", email="nueva@example.com"),
+            )
+        with pytest.raises(AuthenticationError):
+            AuthService(session).update_profile(
+                first.id,
+                ProfileUpdate(
+                    full_name="Ana María Pérez",
+                    email="nueva@example.com",
+                    current_password="Incorrecta1",
+                ),
+            )
+
         updated = AuthService(session).update_profile(
             first.id,
-            ProfileUpdate(full_name="Ana María Pérez", email="nueva@example.com"),
+            ProfileUpdate(
+                full_name="Ana María Pérez",
+                email="nueva@example.com",
+                current_password="Clave1234",
+            ),
         )
-        assert updated.full_name == "Ana María Pérez"
         assert updated.email == "nueva@example.com"
 
     with database.session() as session:
         with pytest.raises(ConflictError):
             AuthService(session).update_profile(
                 second.id,
-                ProfileUpdate(full_name="Beto Ruiz", email="nueva@example.com"),
+                ProfileUpdate(
+                    full_name="Beto Ruiz",
+                    email="nueva@example.com",
+                    current_password="Clave1234",
+                ),
             )
 
 

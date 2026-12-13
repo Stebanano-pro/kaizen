@@ -10,7 +10,7 @@ from app.database.models.enums import TransactionType
 from app.services.dashboard_service import DashboardService
 from app.services.dto import UserDTO
 from app.ui.components.cards import empty_state, kind_badge, page_header, stat_card
-from app.ui.components.charts import expense_donut
+from app.ui.components.charts import expense_donut, income_expense_bar
 from app.ui.page import authenticated_page
 from app.utils.formatting import first_name, format_date, format_money
 from app.utils.logging import get_logger
@@ -130,6 +130,18 @@ def dashboard_page(user: UserDTO) -> None:
                                 on_click=lambda: ui.navigate.to("/categories"),
                             ).props("flat no-caps color=primary")
             return
+
+        with ui.element("div").classes("kz-card kz-card-pad w-full"):
+            with ui.element("div").classes("kz-card-head"):
+                with ui.element("div"):
+                    ui.label("Ingresos vs. gastos").classes("kz-card-title")
+                    ui.label(
+                        "Comparación del periodo seleccionado con datos reales"
+                    ).classes("kz-card-caption")
+            with ui.element("div").classes("kz-chart-wrap w-full"):
+                ui.plotly(income_expense_bar(summary)).classes("w-full").style(
+                    "height: 280px"
+                )
 
         with ui.element("div").classes("kz-dashboard-main"):
             with ui.element("div").classes("kz-card kz-card-pad"):

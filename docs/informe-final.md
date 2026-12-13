@@ -1,5 +1,7 @@
 # Kaizen — Informe final de la primera entrega funcional
 
+> **Documento histórico (v0.1.0).** Describe la primera entrega. El estado vigente, las correcciones de auditoría y los porcentajes de cumplimiento están en [`docs/auditoria/informe_auditoria.md`](auditoria/informe_auditoria.md) y [`docs/auditoria/matriz_trazabilidad.md`](auditoria/matriz_trazabilidad.md).
+
 **Proyecto:** Kaizen · Gestor académico de finanzas personales
 **Contexto:** Seminario de Grado · Universidad ECCI
 **Versión entregada:** 0.1.0

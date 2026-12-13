@@ -7,7 +7,7 @@ from pydantic import ValidationError as PydanticValidationError
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.auth import clear_session
-from app.core.exceptions import AuthenticationError, ConflictError
+from app.core.exceptions import AuthenticationError, ConflictError, DataValidationError
 from app.database.connection import get_database
 from app.schemas.user import PasswordChange, ProfileUpdate
 from app.services.auth_service import AuthService
@@ -59,6 +59,15 @@ def profile_page(user: UserDTO) -> None:
                     .props("outlined dense type=email autocomplete=email")
                     .classes("kz-field w-full")
                 )
+                current_password = (
+                    ui.input(
+                        "Contraseña actual (solo si cambias el correo)",
+                        password=True,
+                        password_toggle_button=True,
+                    )
+                    .props("outlined dense autocomplete=current-password")
+                    .classes("kz-field w-full")
+                )
                 profile_error = error_label()
 
                 def save_profile() -> None:
@@ -67,6 +76,7 @@ def profile_page(user: UserDTO) -> None:
                         payload = ProfileUpdate(
                             full_name=full_name.value or "",
                             email=email.value or "",
+                            current_password=current_password.value or None,
                         )
                     except PydanticValidationError as exc:
                         show_error(profile_error, first_validation_message(exc))
@@ -74,7 +84,7 @@ def profile_page(user: UserDTO) -> None:
                     try:
                         with get_database().session() as session:
                             AuthService(session).update_profile(user.id, payload)
-                    except ConflictError as exc:
+                    except (ConflictError, AuthenticationError) as exc:
                         show_error(profile_error, exc.message)
                         return
                     except SQLAlchemyError:
@@ -160,12 +170,72 @@ def profile_page(user: UserDTO) -> None:
             "unelevated no-caps"
         ).style("margin-top: 16px; align-self: flex-start")
 
+    with ui.dialog() as delete_dialog, ui.card().classes("kz-dialog-card"):
+        ui.label("Eliminar cuenta definitivamente").classes("kz-dialog-title")
+        ui.label(
+            "Se borrarán tu perfil, categorías, movimientos, recordatorios y metas. "
+            "Esta acción es irreversible y no se puede deshacer."
+        ).classes("kz-dialog-caption").style("white-space: normal")
+        delete_password = (
+            ui.input("Confirma tu contraseña", password=True, password_toggle_button=True)
+            .props("outlined dense autocomplete=current-password")
+            .classes("kz-field w-full")
+        )
+        delete_error = error_label()
+        with ui.row().classes("w-full justify-end gap-2").style("margin-top: 22px"):
+            ui.button("Cancelar", on_click=delete_dialog.close).props(
+                "flat no-caps color=grey-8"
+            )
+
+            def confirm_delete_account() -> None:
+                clear_error(delete_error)
+                try:
+                    with get_database().session() as session:
+                        AuthService(session).delete_account(
+                            user.id, delete_password.value or ""
+                        )
+                except (AuthenticationError, DataValidationError) as exc:
+                    show_error(delete_error, exc.message)
+                    return
+                except SQLAlchemyError:
+                    logger.exception("Error de MySQL al eliminar la cuenta")
+                    show_error(
+                        delete_error,
+                        "No se pudo eliminar la cuenta. Intenta nuevamente.",
+                    )
+                    return
+                delete_dialog.close()
+                clear_session()
+                ui.notify("Tu cuenta y tus datos fueron eliminados.", type="positive")
+                ui.navigate.to("/login?cuenta=eliminada")
+
+            ui.button("Eliminar definitivamente", on_click=confirm_delete_account).props(
+                "unelevated no-caps color=negative"
+            )
+
+    with ui.element("div").classes("kz-card kz-card-pad w-full"):
+        ui.label("Zona de peligro").classes("kz-card-title")
+        ui.label(
+            "Eliminar la cuenta borra permanentemente todos tus datos financieros. "
+            "Solo se permite tras confirmar tu contraseña actual."
+        ).classes("kz-card-caption").style("margin-bottom: 14px")
+        def open_delete_account() -> None:
+            delete_password.set_value("")
+            clear_error(delete_error)
+            delete_dialog.open()
+
+        ui.button(
+            "Eliminar mi cuenta",
+            icon="delete_forever",
+            on_click=open_delete_account,
+        ).props("outline no-caps color=negative")
+
     with ui.element("div").classes("kz-card kz-card-pad w-full"):
         ui.label("Alcance de esta entrega").classes("kz-card-title")
         ui.label(
-            "Kaizen 0.1.0 incluye autenticación, dashboard, categorías y transacciones. "
-            "Metas de ahorro, recordatorios y exportación están identificados como pendientes "
-            "en el README y en docs/estado.md."
+            "Kaizen 0.2.0 incluye autenticación, dashboard, categorías, transacciones, "
+            "recordatorios y exportación de reportes. Las metas de ahorro están identificadas "
+            "como trabajo futuro en el documento académico y en docs/estado.md."
         ).classes("kz-page-subtitle").style("margin-top: 6px")
 
 

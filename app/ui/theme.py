@@ -333,6 +333,55 @@ a { color: var(--kz-primary); }
 .kz-info-value { color: var(--kz-ink); font-weight: 600; text-align: right; }
 .kz-status-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #1B9A72; margin-right: 6px; }
 
+/* --------------------------------------------------------------- reports */
+.kz-report-charts { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; }
+.kz-report-head {
+  display: grid; align-items: center; gap: 14px; padding: 0 16px 10px;
+  grid-template-columns: 96px minmax(0, 1.6fr) minmax(150px, .9fr) 130px;
+  font-size: 10px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; color: #98A39F;
+}
+.kz-report-row {
+  display: grid; align-items: center; gap: 14px;
+  grid-template-columns: 96px minmax(0, 1.6fr) minmax(150px, .9fr) 130px;
+  grid-template-areas: "date desc cat amount";
+  padding: 13px 16px; border-radius: 13px; transition: background .14s ease;
+}
+.kz-report-row:hover { background: #F8FAF7; }
+.kz-report-row + .kz-report-row { border-top: 1px solid #EEF1ED; border-radius: 0; }
+.kz-report-date { grid-area: date; font-size: 11.5px; color: var(--kz-muted); font-variant-numeric: tabular-nums; }
+.kz-report-desc { grid-area: desc; font-size: 13px; font-weight: 600; color: var(--kz-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kz-report-cat { grid-area: cat; font-size: 10.5px; color: var(--kz-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kz-report-amount { grid-area: amount; text-align: right; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ------------------------------------------------------------- reminders */
+.kz-reminder-head {
+  display: grid; align-items: center; gap: 14px; padding: 0 16px 10px;
+  grid-template-columns: minmax(0, 1.7fr) 150px 120px 96px 100px;
+  font-size: 10px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; color: #98A39F;
+}
+.kz-reminder-row {
+  display: grid; align-items: center; gap: 14px;
+  grid-template-columns: minmax(0, 1.7fr) 150px 120px 96px 100px;
+  grid-template-areas: "main dates amount status actions";
+  padding: 13px 16px; border-radius: 13px; transition: background .14s ease;
+}
+.kz-reminder-row:hover { background: #F8FAF7; }
+.kz-reminder-row + .kz-reminder-row { border-top: 1px solid #EEF1ED; border-radius: 0; }
+.kz-reminder-main { grid-area: main; min-width: 0; }
+.kz-reminder-title { font-size: 13px; font-weight: 650; color: var(--kz-ink); }
+.kz-reminder-desc { font-size: 11px; color: var(--kz-muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kz-reminder-dates { grid-area: dates; font-size: 11.5px; color: var(--kz-muted); font-variant-numeric: tabular-nums; }
+.kz-reminder-amount { grid-area: amount; text-align: right; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kz-reminder-status { grid-area: status; }
+.kz-reminder-actions { grid-area: actions; display: flex; justify-content: flex-end; gap: 2px; }
+.kz-reminder-actions .q-btn { color: #8C9894; }
+.kz-reminder-actions .q-btn:hover { color: var(--kz-primary); }
+.kz-status-pill { display: inline-flex; align-items: center; padding: 4px 8px; border-radius: 7px; font-size: 10px; font-weight: 700; white-space: nowrap; }
+.kz-status-pending { background: #F1F4F1; color: #5D6B67; }
+.kz-status-soon { background: #F4F1E4; color: #8A6A18; }
+.kz-status-overdue { background: #FDF1F0; color: #B3261E; }
+.kz-status-paid { background: #E7F4F0; color: #0B6B5E; }
+
 /* --------------------------------------------------------------- errors */
 .kz-error-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--kz-bg); }
 .kz-error-card { width: 100%; max-width: 560px; padding: 38px; text-align: center; }
@@ -343,6 +392,7 @@ a { color: var(--kz-primary); }
 @media (max-width: 1180px) {
   .kz-grid-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .kz-dashboard-main { grid-template-columns: 1fr; }
+  .kz-report-charts { grid-template-columns: 1fr; }
   .kz-filters { grid-template-columns: 1fr 1fr; }
   .kz-filter-search { grid-column: 1 / -1; }
 }
@@ -367,6 +417,19 @@ a { color: var(--kz-primary); }
   .kz-stat-value { font-size: 23px; }
   .kz-header { padding: 0 14px !important; }
   .kz-list-head { display: none; }
+  .kz-report-head, .kz-reminder-head { display: none; }
+  .kz-report-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "date amount" "desc desc" "cat cat";
+    gap: 5px 12px; padding: 14px 10px;
+  }
+  .kz-reminder-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "main status" "dates dates" "amount actions";
+    gap: 6px 12px; padding: 14px 10px;
+  }
+  .kz-reminder-amount { text-align: left; }
+  .kz-reminder-actions { align-self: end; }
   .kz-tx-row {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas: "date amount" "desc amount" "cat actions";

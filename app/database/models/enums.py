@@ -25,5 +25,13 @@ class ReminderStatus(StrEnum):
     COMPLETED = "completed"
     DISMISSED = "dismissed"
 
+    @property
+    def label(self) -> str:
+        return {
+            ReminderStatus.PENDING: "Pendiente",
+            ReminderStatus.COMPLETED: "Pagado",
+            ReminderStatus.DISMISSED: "Omitido",
+        }[self]
+
 
 __all__ = ["GoalStatus", "ReminderStatus", "TransactionType"]

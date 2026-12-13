@@ -87,6 +87,22 @@ class TransactionRepository:
         )
         return list(self.session.execute(stmt).scalars().all())
 
+    def list_for_export(
+        self,
+        user_id: int,
+        filters: TransactionFilter | None = None,
+    ) -> list[Transaction]:
+        """Todas las transacciones filtradas, sin el límite de la vista."""
+        filters = filters or TransactionFilter()
+        stmt = (
+            select(Transaction)
+            .join(Transaction.category)
+            .options(contains_eager(Transaction.category))
+            .where(*self._conditions(user_id, filters))
+            .order_by(Transaction.occurred_on.desc(), Transaction.id.desc())
+        )
+        return list(self.session.execute(stmt).scalars().all())
+
     def summary(
         self,
         user_id: int,

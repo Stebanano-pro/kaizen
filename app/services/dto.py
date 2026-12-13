@@ -10,7 +10,8 @@ from datetime import date, datetime
 from decimal import Decimal
 
 from app.database.models.category import Category
-from app.database.models.enums import TransactionType
+from app.database.models.enums import ReminderStatus, TransactionType
+from app.database.models.reminder import Reminder
 from app.database.models.transaction import Transaction
 from app.database.models.user import User
 
@@ -83,6 +84,53 @@ class TransactionDTO:
 
 
 @dataclass(frozen=True, slots=True)
+class ReminderDTO:
+    id: int
+    title: str
+    description: str | None
+    amount: Decimal | None
+    start_date: date | None
+    due_date: date
+    status: ReminderStatus
+    category_id: int | None
+    category_name: str | None
+    transaction_id: int | None
+    created_at: datetime
+
+    @property
+    def status_label(self) -> str:
+        """Estado visible: incluye «Vencido» y «Por vencer» sin persistirlos."""
+        if self.status is not ReminderStatus.PENDING:
+            return self.status.label
+        today = date.today()
+        if self.due_date < today:
+            return "Vencido"
+        if (self.due_date - today).days <= 7:
+            return "Por vencer"
+        return "Pendiente"
+
+    @property
+    def is_overdue(self) -> bool:
+        return self.status is ReminderStatus.PENDING and self.due_date < date.today()
+
+    @classmethod
+    def from_entity(cls, reminder: Reminder) -> "ReminderDTO":
+        return cls(
+            id=reminder.id,
+            title=reminder.title,
+            description=reminder.description,
+            amount=reminder.amount,
+            start_date=reminder.start_date,
+            due_date=reminder.due_date,
+            status=reminder.status,
+            category_id=reminder.category_id,
+            category_name=reminder.category.name if reminder.category else None,
+            transaction_id=reminder.transaction_id,
+            created_at=reminder.created_at,
+        )
+
+
+@dataclass(frozen=True, slots=True)
 class CategoryTotal:
     category_id: int
     name: str
@@ -117,6 +165,7 @@ __all__ = [
     "CategoryDTO",
     "CategoryTotal",
     "FinanceSummary",
+    "ReminderDTO",
     "TransactionDTO",
     "TransactionTotals",
     "UserDTO",

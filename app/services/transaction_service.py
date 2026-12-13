@@ -85,6 +85,14 @@ class TransactionService:
         transactions = self.transactions.list_for_user(user_id, filters)
         return [TransactionDTO.from_entity(transaction) for transaction in transactions]
 
+    def list_for_export(
+        self,
+        user_id: int,
+        filters: TransactionFilter | None = None,
+    ) -> list[TransactionDTO]:
+        transactions = self.transactions.list_for_export(user_id, filters)
+        return [TransactionDTO.from_entity(transaction) for transaction in transactions]
+
     def totals(
         self,
         user_id: int,

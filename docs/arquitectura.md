@@ -194,6 +194,7 @@ El logging usa un filtro que reemplaza mensajes con `password=`, `password_hash`
 
 - Alembic es la única vía para crear el esquema en MySQL.
 - `0001_initial` crea las cinco tablas y sus índices.
+- `0002_reminder_payment_links` añade los vínculos de recordatorios y `users.updated_at` sin pérdida de datos.
 - `alembic check` compara modelos y base de datos.
 - La aplicación no llama `create_all` en producción; solo las pruebas crean tablas directamente en SQLite temporal.
 
@@ -217,6 +218,6 @@ El logging usa un filtro que reemplaza mensajes con `password=`, `password_hash`
 
 - No hay API REST pública; NiceGUI gestiona la interacción.
 - No hay sincronización bancaria ni procesamiento de pagos.
-- No hay archivos Excel/PDF generados todavía.
+- Los reportes Excel/PDF se generan en memoria y se descargan; no se almacenan en disco.
 - No hay tareas en segundo plano ni envío de correos.
 - No hay caché distribuida; cada página abre su propia sesión de base de datos.

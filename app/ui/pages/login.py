@@ -8,6 +8,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.auth import get_session_user_id, set_session_user
 from app.core.exceptions import AuthenticationError
+from app.core.login_throttle import login_throttle
 from app.database.connection import get_database
 from app.schemas.user import UserLogin
 from app.services.auth_service import AuthService
@@ -37,6 +38,9 @@ def login_page() -> None:
     password_changed = bool(
         request is not None and request.query_params.get("clave") == "actualizada"
     )
+    account_deleted = bool(
+        request is not None and request.query_params.get("cuenta") == "eliminada"
+    )
 
     with form:
         if just_registered:
@@ -46,6 +50,10 @@ def login_page() -> None:
         elif password_changed:
             ui.label(
                 "Tu contraseña fue actualizada. Inicia sesión con tu nueva clave."
+            ).classes("kz-banner-success")
+        elif account_deleted:
+            ui.label(
+                "Tu cuenta y tus datos fueron eliminados correctamente."
             ).classes("kz-banner-success")
 
         email = (
@@ -68,10 +76,20 @@ def login_page() -> None:
                 show_error(error, first_validation_message(exc))
                 return
 
+            if login_throttle.is_locked(payload.email):
+                minutes = max(1, (login_throttle.retry_after_seconds(payload.email) + 59) // 60)
+                show_error(
+                    error,
+                    f"Demasiados intentos fallidos. Espera {minutes} minuto(s) "
+                    "antes de volver a intentar.",
+                )
+                return
+
             try:
                 with get_database().session() as session:
                     user = AuthService(session).authenticate(payload.email, payload.password)
             except AuthenticationError as exc:
+                login_throttle.register_failure(payload.email)
                 show_error(error, exc.message)
                 return
             except SQLAlchemyError:
@@ -88,6 +106,7 @@ def login_page() -> None:
                 return
 
             set_session_user(user.id)
+            login_throttle.reset(payload.email)
             ui.notify(f"Bienvenido, {user.full_name.split()[0]}.", type="positive")
             ui.navigate.to("/dashboard")
 

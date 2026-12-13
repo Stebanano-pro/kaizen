@@ -22,6 +22,8 @@ from app.database.models.enums import ReminderStatus
 from app.utils.time import utc_now
 
 if TYPE_CHECKING:
+    from app.database.models.category import Category
+    from app.database.models.transaction import Transaction
     from app.database.models.user import User
 
 
@@ -42,9 +44,19 @@ class Reminder(Base):
         ForeignKey("users.id", ondelete="CASCADE"),
         nullable=False,
     )
+    category_id: Mapped[int | None] = mapped_column(
+        ForeignKey("categories.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    transaction_id: Mapped[int | None] = mapped_column(
+        ForeignKey("transactions.id", ondelete="SET NULL"),
+        nullable=True,
+        unique=True,
+    )
     title: Mapped[str] = mapped_column(String(120), nullable=False)
     description: Mapped[str | None] = mapped_column(String(500), nullable=True)
     amount: Mapped[Decimal | None] = mapped_column(Numeric(14, 2), nullable=True)
+    start_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     due_date: Mapped[date] = mapped_column(Date, nullable=False)
     status: Mapped[ReminderStatus] = mapped_column(
         SAEnum(
@@ -59,6 +71,8 @@ class Reminder(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utc_now)
 
     user: Mapped["User"] = relationship(back_populates="reminders")
+    category: Mapped["Category | None"] = relationship(lazy="joined")
+    transaction: Mapped["Transaction | None"] = relationship(lazy="joined")
 
     def __repr__(self) -> str:  # pragma: no cover
         return f"<Reminder id={self.id} title={self.title!r}>"

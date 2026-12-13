@@ -167,19 +167,19 @@ Registro de las decisiones que más afectan la estructura de Kaizen, con su cont
 
 ---
 
-## ADR-11 · Placeholders honestos para módulos pendientes
+## ADR-11 · Placeholder honesto solo para metas de ahorro
 
 **Estado:** aceptada.
 
-**Contexto:** metas de ahorro, recordatorios y reportes están en el alcance académico, pero no en esta entrega.
+**Contexto:** la sección “Trabajo futuro” del documento difiere únicamente la interfaz de metas de ahorro. Recordatorios y reportes forman parte de los RF y debían implementarse.
 
-**Decisión:** crear las tablas y los modelos, y mostrar páginas que explican qué falta. No generar archivos vacíos ni botones que aparenten funcionar.
+**Decisión:** implementar recordatorios (RF10) y reportes con exportación real (RF08). Mantener la página de metas de ahorro como declaración explícita de trabajo futuro, sin CRUD ni datos simulados.
 
 **Consecuencias:**
 
 - El alcance queda claro para el usuario y el evaluador.
 - No hay deuda oculta de funcionalidad simulada.
-- El siguiente incremento puede implementar los CRUD sobre un modelo ya migrado.
+- El siguiente incremento puede implementar el CRUD de metas sobre el modelo ya migrado.
 
 ---
 
@@ -215,15 +215,80 @@ Registro de las decisiones que más afectan la estructura de Kaizen, con su cont
 
 ---
 
-## ADR-14 · Sin Git, commits ni despliegue en esta entrega
+## ADR-14 · Sin commits ni despliegue en esta auditoría
 
 **Estado:** aceptada.
 
-**Contexto:** el repositorio no estaba inicializado y no hubo autorización para publicar.
+**Contexto:** el directorio ya es un repositorio Git con historial previo, pero no hubo autorización para confirmar ni publicar los cambios de la auditoría.
 
-**Decisión:** no ejecutar `git init`, commits, push ni despliegue.
+**Decisión:** no ejecutar commits, push ni despliegue. Tampoco se hicieron cambios destructivos en la base de datos.
 
 **Consecuencias:**
 
-- El trabajo queda en el sistema de archivos local.
+- El trabajo queda en el árbol de trabajo para revisión.
 - La publicación requiere una revisión previa del prototipo legado y de `.env`.
+
+---
+
+## ADR-15 · Recordatorio pagado genera una transacción real
+
+**Estado:** aceptada.
+
+**Contexto:** RF10 exige convertir un recordatorio completado en un gasto del historial, no solo cambiar su estado.
+
+**Decisión:** `ReminderService.mark_paid` valida monto y categoría de gasto, crea la transacción mediante `TransactionService`, guarda `reminders.transaction_id` y cambia el estado a `completed`. El vínculo es único y `ON DELETE SET NULL`.
+
+**Consecuencias:**
+
+- El gasto aparece de inmediato en dashboard, historial y reportes.
+- No se puede pagar dos veces el mismo recordatorio.
+- Borrar el recordatorio no borra el gasto ya causado.
+- El borrado de cuenta debe ordenar las operaciones para respetar `transactions.category_id RESTRICT`.
+
+---
+
+## ADR-16 · Exportación construida en memoria
+
+**Estado:** aceptada.
+
+**Contexto:** RF08 exige descargar Excel y PDF sin introducir almacenamiento de archivos ni trabajos en segundo plano.
+
+**Decisión:** generar los archivos con OpenPyXL y ReportLab en memoria y servirlos como descarga desde NiceGUI. No se guardan reportes en disco ni en la base de datos.
+
+**Consecuencias:**
+
+- No hay archivos huérfanos ni limpieza programada.
+- El costo de generación es proporcional a los movimientos filtrados.
+- Reportes muy grandes podrían requerir streaming o un job asíncrono en el futuro.
+
+---
+
+## ADR-17 · Bloqueo de login en memoria
+
+**Estado:** aceptada con limitación.
+
+**Contexto:** se requiere frenar fuerza bruta sin añadir infraestructura (Redis) en una entrega académica.
+
+**Decisión:** `LoginThrottle` mantiene en memoria los fallos por correo: máximo 5 en 15 minutos, con bloqueo temporal. Un login correcto reinicia el contador.
+
+**Consecuencias:**
+
+- Protege un proceso único.
+- No se comparte entre varios workers o instancias.
+- Un despliegue real debe migrarlo a un almacén compartido.
+
+---
+
+## ADR-18 · Borrado de cuenta con contraseña y orden explícito
+
+**Estado:** aceptada.
+
+**Contexto:** RF09 exige eliminar la cuenta y sus datos, pero `transactions.category_id` usa `ON DELETE RESTRICT`.
+
+**Decisión:** solicitar contraseña actual, desvincular recordatorios, borrar recordatorios, transacciones, categorías y finalmente el usuario, dentro de una sola transacción.
+
+**Consecuencias:**
+
+- La operación es atómica y no deja datos huérfanos.
+- El usuario recibe confirmación explícita y la sesión se limpia.
+- La prueba E2E confirmó cero filas en todas las tablas dependientes.

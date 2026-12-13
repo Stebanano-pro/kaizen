@@ -14,9 +14,9 @@ NAV_ITEMS: tuple[tuple[str, str, str, str, str | None], ...] = (
     ("dashboard", "Dashboard", "space_dashboard", "/dashboard", None),
     ("transactions", "Transacciones", "swap_vert", "/transactions", None),
     ("categories", "Categorías", "category", "/categories", None),
-    ("savings", "Metas de ahorro", "savings", "/savings-goals", "Después"),
-    ("reminders", "Recordatorios", "notifications_none", "/reminders", "Después"),
-    ("reports", "Reportes", "bar_chart", "/reports", "Después"),
+    ("savings", "Metas de ahorro", "savings", "/savings-goals", "Futuro"),
+    ("reminders", "Recordatorios", "notifications_none", "/reminders", None),
+    ("reports", "Reportes", "bar_chart", "/reports", None),
 )
 
 
